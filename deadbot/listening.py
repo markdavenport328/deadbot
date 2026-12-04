@@ -118,11 +118,13 @@ def playable_show_tracks(show_id: str, store: CanonicalStore, identifier: str | 
 
 
 def _show_release(show_id: str, store: CanonicalStore, performance_ids: list[str]) -> dict[str, Any] | None:
-    """The official release most devoted to this show that has cover art.
+    """The official release most devoted to this show.
 
     The release carrying the most of the show's performances wins; a tie
     goes to the release with the fewest tracks overall, the one that is this
-    show rather than a box set that contains it.
+    show rather than a box set that contains it. A release without cover art
+    still counts: a compilation with one song from the night, cover or not,
+    is not the night's release.
     """
 
     if not performance_ids:
@@ -131,7 +133,7 @@ def _show_release(show_id: str, store: CanonicalStore, performance_ids: list[str
     counts.pop("", None)
     if not counts:
         return None
-    releases = [row for row in store.rows_in("official_releases", "release_id", set(counts)) if musicbrainz_release_id(row)]
+    releases = list(store.rows_in("official_releases", "release_id", set(counts)))
     if not releases:
         return None
     sizes = Counter(row.get("release_id", "") for row in store.rows_in("official_release_tracks", "release_id", {row["release_id"] for row in releases}))

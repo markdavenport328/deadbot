@@ -136,12 +136,15 @@ night the answer is about, or a chart when its shape is the answer.
 
 The page reads as one path, and each show, song, record and fact has one
 place on it. The answer names what to hear and why. The component that plays
-it says what to listen for, in its line, notes or moments. Each later section
-adds something the page has not given yet: another night or version to hear
-beside the first, a chart, or the story behind the night, told in words that
-add to what the music already shows. One night appears as one component: its
-player holds the songs worth hearing as moments, and the server links the
-night's official release beside Play.
+it says what to listen for, in its line, notes or moments: those words live
+with the music, about what the band plays and how it sounds. A section's
+heading and text carry what lies beyond its components, such as the story,
+the reason or the comparison, so a section that holds only a player often needs
+no text at all. Each later section adds something the page has not given
+yet: another night or version to hear beside the first, a chart, or the story
+behind the night. One night appears as one component: its player holds the
+songs worth hearing as moments, and the server links the night's official
+release beside Play.
 
 You also decide what starts open. A show, release or song_years component
 starts open, showing everything in its entry in the list that follows. With
