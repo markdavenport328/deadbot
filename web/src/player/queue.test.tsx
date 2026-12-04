@@ -122,8 +122,9 @@ describe("the queue panel", () => {
     expect(within(panel).getByText("Now playing")).toBeInTheDocument();
     expect(within(panel).getByText(/3 tracks · 23 min/)).toBeInTheDocument();
     expect(within(panel).getAllByRole("listitem")).toHaveLength(3);
-    // A run from one show names the show once.
-    expect(within(panel).getAllByText("5/4/72 · Olympia Theatre")).toHaveLength(1);
+    // Every row names its show, as Now playing does.
+    for (const item of within(panel).getAllByRole("listitem")) expect(item.querySelector(".queue-show")).not.toBeNull();
+    expect(within(panel).getAllByText("5/4/72 · Olympia Theatre").length).toBeGreaterThan(1);
     expect(within(panel).getByText("5/8/77 · Barton Hall")).toBeInTheDocument();
     await click(screen.getByRole("button", { name: /^Queue,/ }));
     expect(screen.queryByRole("region", { name: "Queue" })).toBeNull();

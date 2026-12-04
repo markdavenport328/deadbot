@@ -1,17 +1,41 @@
 /* The workspace: layout, history and the held previous page. */
 
 
-/* History: New chat at the top, Recent threads newest first (the question
-   that began each, its follow-ups indented beneath); Clear on the Recent line. */
-.workspace-shell .exploration-history { display: flex; flex-direction: column; gap: var(--space-part); }
-/* Recent is a section label, set like the queue's Now playing: small sans
-   capitals, not the serif headings use. */
-.workspace-shell .exploration-history h2 { margin: var(--space-tight) 0 0; padding: 0 var(--space-tight); color: var(--muted); font-family: inherit; font-variation-settings: normal; font-size: 0.72rem; font-weight: 600; letter-spacing: 0.1em; line-height: 1.3; text-transform: uppercase; }
-/* New chat: a pen and the words, no box, lined up with the rail's text. */
-.workspace-shell .history-new { display: flex; align-items: center; gap: var(--space-tight); align-self: flex-start; padding: var(--space-tight); border: 0; border-radius: var(--r); background: none; color: var(--cream); font-size: 0.875rem; font-weight: 500; line-height: 1.35; }
-.workspace-shell .history-new svg { width: 18px; height: 18px; flex-shrink: 0; }
-.workspace-shell .history-new:hover:not(:disabled) { background: rgba(var(--cream-rgb), 0.06); }
-.workspace-shell .history-new.icon-only { align-self: center; justify-content: center; width: 36px; height: 36px; padding: 0; }
+/* The frame's measures. One gutter parts the window's edges and all three
+   columns. Panels are frosted glass with concentric corners: the inner
+   radius is the outer one less the padding between them. */
+.workspace-shell {
+  --gutter: 1rem;
+  --header-h: 4rem;
+  --panel-r: 1rem;     /* 16px */
+  --panel-pad: 0.5rem; /*  8px */
+  --row-r: 0.5rem;     /*  8px = 16 - 8 */
+  --card-r: 1.25rem;   /* 20px */
+  --glass-edge: rgba(var(--cream-rgb), 0.09);
+  /* The rails' panels: a light tint and a soft blur, so the rosettes in the
+     corners still glow through them. */
+  --rail-glass: rgba(12, 21, 16, 0.32);
+  --rail-blur: blur(6px) saturate(1.3);
+  --glass-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05), 0 10px 28px rgba(0, 0, 0, 0.28);
+  /* The frame's type steps, from one scale (16px base, 1.2 ratio). */
+  --fs-xs: 0.6875rem;  /* 11 */
+  --fs-sm: 0.8125rem;  /* 13 */
+  --fs-lg: 1.1875rem;  /* 19 */
+  --fs-2xl: 1.75rem;   /* 28 */
+}
+
+/* History: the Recent heading (with the rail's collapse control on its
+   line), New chat under it, the threads newest first (the question that
+   began each, its follow-ups indented beneath), and Clear history at the foot. */
+.workspace-shell .exploration-history { display: flex; flex-direction: column; gap: var(--space-line); }
+/* Recent is set like Queue: the same serif, the same size, the same line. */
+.workspace-shell .exploration-history h2 { margin: 0; color: var(--cream); font-family: var(--serif); font-variation-settings: "SOFT" 40; font-size: var(--fs-lg); font-weight: 600; line-height: 1.2; }
+/* New chat: its own row under the heading, on a faint fill. */
+.workspace-shell .history-new { display: flex; align-items: center; gap: var(--space-tight); width: 100%; margin-bottom: var(--space-line); padding: var(--space-tight); border: 0; border-radius: var(--row-r); background: rgba(var(--cream-rgb), 0.05); color: var(--cream); font-size: 0.875rem; font-weight: 500; line-height: 1.35; text-align: left; }
+.workspace-shell .history-new svg { width: 16px; height: 16px; flex-shrink: 0; }
+.workspace-shell .history-new:hover:not(:disabled) { background: rgba(var(--cream-rgb), 0.1); }
+.workspace-shell .history-new.icon-only { justify-content: center; width: 40px; height: 40px; margin: 0; padding: 0; background: none; color: var(--muted); }
+.workspace-shell .history-new.icon-only:hover:not(:disabled) { background: rgba(var(--cream-rgb), 0.06); color: var(--cream); }
 .workspace-shell .history-new:disabled { opacity: 0.4; cursor: default; }
 .workspace-shell .history-empty { margin: 0; padding: 0 var(--space-tight); color: var(--quiet); font-size: 0.8125rem; line-height: 1.4; }
 .workspace-shell .history-threads { display: grid; gap: var(--space-tight); margin: 0; padding: 0; list-style: none; }
@@ -20,7 +44,7 @@
   width: 100%;
   padding: var(--space-tight);
   border: 1px solid transparent;
-  border-radius: var(--r);
+  border-radius: var(--row-r);
   background: transparent;
   color: var(--text);
   font-size: 0.875rem;
@@ -28,11 +52,11 @@
   line-height: 1.35;
   text-align: left;
 }
-.workspace-shell .history-row:hover { background: rgba(var(--cream-rgb), 0.05); }
+.workspace-shell .history-row:hover { background: rgba(var(--cream-rgb), 0.06); }
 .workspace-shell .history-row.follow-up { position: relative; padding-left: var(--space-content); color: var(--muted); font-size: 0.8125rem; font-weight: 400; }
 .workspace-shell .history-row.follow-up::before { content: ""; position: absolute; left: var(--space-part); top: 0; bottom: 0; border-left: 1px solid var(--hair); }
 /* The page on screen: the blue stripe alone marks it. */
-.workspace-shell .history-row[aria-current="true"] { color: var(--cream); box-shadow: inset 3px 0 0 var(--ask); }
+.workspace-shell .history-row[aria-current="true"] { background: rgba(var(--cream-rgb), 0.08); color: var(--cream); box-shadow: inset 3px 0 0 var(--ask); }
 .workspace-shell .history-row.ahead { opacity: 0.6; }
 .workspace-shell .history-pending {
   display: flex;
@@ -57,10 +81,12 @@
 .workspace-shell .history-drawer-toggle.has-news::after { content: ""; position: absolute; width: 6px; height: 6px; border-radius: 50%; background: var(--cream); }
 .workspace-shell .history-row.unseen::after { right: var(--space-tight); top: 50%; transform: translateY(-50%); }
 .workspace-shell .history-drawer-toggle.has-news::after { top: 9px; right: 8px; }
-/* Recent and Clear share a line: the heading at left, Clear underlined at right. */
-.workspace-shell .history-head { display: flex; align-items: baseline; justify-content: space-between; gap: var(--space-part); margin-top: var(--space-tight); padding: 0 var(--space-tight); }
-.workspace-shell .history-head h2 { margin: 0; padding: 0; }
-.workspace-shell .history-clear { padding: 0; border: 0; background: none; color: var(--muted); font-size: 0.8rem; text-decoration: underline; text-decoration-color: var(--cream-underline); text-underline-offset: 0.2em; }
+/* The Recent line: the heading at left, the rail's collapse control at right,
+   the same height as the Queue line opposite. */
+.workspace-shell .history-head { display: flex; align-items: center; justify-content: space-between; gap: var(--space-tight); min-height: 2.5rem; padding-left: var(--space-tight); }
+/* Clear history: quiet and underlined, at the panel's foot. */
+.workspace-shell .history-foot { display: flex; justify-content: flex-end; margin-top: auto; padding: var(--space-tight) var(--space-tight) var(--space-line); }
+.workspace-shell .history-clear { padding: 0; border: 0; background: none; color: var(--muted); font-size: var(--fs-sm); text-decoration: underline; text-decoration-color: var(--cream-underline); text-underline-offset: 0.2em; }
 .workspace-shell .history-clear:hover:not(:disabled) { color: var(--cream); }
 .workspace-shell .history-clear:disabled { opacity: 0.4; cursor: default; }
 
@@ -75,7 +101,7 @@
 .workspace-shell .history-drawer-scrim { position: fixed; inset: 0; z-index: 70; background: rgba(0, 0, 0, 0.45); }
 .workspace-shell .history-drawer { position: fixed; top: 0; bottom: 0; left: 0; z-index: 71; display: flex; flex-direction: column; width: min(320px, 86vw); padding: calc(var(--space-content) + env(safe-area-inset-top, 0px)) var(--space-part) calc(var(--space-content) + env(safe-area-inset-bottom, 0px)); overflow-y: auto; border-right: 1px solid var(--hair); background: var(--glass-strong); -webkit-backdrop-filter: var(--glass-blur); backdrop-filter: var(--glass-blur); }
 .workspace-shell .history-drawer .exploration-history { flex: 1 1 auto; }
-.workspace-shell .history-drawer .rail-links { margin-top: var(--space-content); font-size: 0.9rem; }
+.workspace-shell .history-drawer .rail-links { margin-top: var(--space-content); padding-top: var(--space-part); border-top: 1px solid var(--hair); font-size: 0.9rem; }
 .workspace-shell .history-drawer .rail-links a { padding: var(--space-tight); }
 .workspace-shell.phone .content-pane { padding-top: calc(3rem + env(safe-area-inset-top, 0px) + var(--space-content)); }
 /* The page's own anchors stop below the bar. */
@@ -90,37 +116,44 @@ html:has(.workspace-shell.phone) { scroll-padding-top: calc(3rem + env(safe-area
    foot of the answer pane just above the player. The window scrolls the
    answer; the rail scrolls on its own. --dock-h is the player's measured
    height (0 until something plays), set by the shell. */
-.workspace-shell .workspace-grid { display: grid; grid-template-columns: var(--left-col, 270px) minmax(0, 1fr); align-items: start; min-height: calc(100vh - var(--dock-h, 0px)); column-gap: var(--space-unit); }
+.workspace-shell .workspace-grid { display: grid; grid-template-columns: var(--left-col, 17rem) minmax(0, 1fr); align-items: start; min-height: calc(100vh - var(--dock-h, 0px)); column-gap: var(--gutter); }
 .workspace-shell.phone .workspace-grid { grid-template-columns: minmax(0, 1fr); }
 /* The queue's rail joins on the right once something is queued, scrolling on
    its own and stopping at the player like the history rail. */
-.workspace-shell .workspace-grid:has(> .queue-rail) { grid-template-columns: var(--left-col, 250px) minmax(0, 1fr) var(--right-col, 330px); column-gap: var(--space-content); }
+.workspace-shell .workspace-grid:has(> .queue-rail) { grid-template-columns: var(--left-col, 17rem) minmax(0, 1fr) var(--right-col, 21rem); }
 /* Collapsed side columns are a slim strip of controls. */
-.workspace-shell.history-collapsed { --left-col: 56px; }
-.workspace-shell .workspace-grid:has(> .queue-rail.collapsed) { --right-col: 56px; }
-.workspace-shell .queue-rail { position: sticky; top: 0; height: calc(100vh - var(--dock-h, 0px)); overflow-y: auto; overscroll-behavior: contain; padding: var(--space-content); background: rgba(12, 21, 16, 0.26); -webkit-backdrop-filter: blur(10px) saturate(1.1); backdrop-filter: blur(10px) saturate(1.1); border-left: 1px solid var(--hair); }
-.workspace-shell .queue-rail.collapsed { display: flex; flex-direction: column; align-items: center; gap: var(--space-part); padding: var(--space-content) 0; }
+.workspace-shell.history-collapsed { --left-col: 3.5rem; }
+.workspace-shell .workspace-grid:has(> .queue-rail.collapsed) { --right-col: 3.5rem; }
 .workspace-shell .queue-rail-mark { position: relative; display: grid; place-items: center; width: 36px; height: 36px; color: var(--muted); }
 .workspace-shell .queue-rail-mark svg { width: 20px; height: 20px; }
 .workspace-shell .queue-rail-mark > span { position: absolute; top: -2px; right: -4px; min-width: 16px; padding: 0 3px; border-radius: 8px; background: var(--glass-strong); color: var(--cream); font-size: 0.66rem; font-weight: 600; line-height: 16px; text-align: center; }
-.workspace-shell .workspace-rail { position: sticky; top: 0; display: flex; flex-direction: column; gap: var(--space-part); height: calc(100vh - var(--dock-h, 0px)); min-height: 0; padding: 0 0 var(--space-content); font-size: 0.9rem; }
-.workspace-shell:not(.phone) { padding-bottom: var(--dock-h, 0px); }
-.workspace-shell:not(.phone) .workspace-main { min-height: calc(100vh - var(--dock-h, 0px)); padding-bottom: 0; }
+.workspace-shell:not(.phone) { padding-top: calc(var(--header-h) + var(--gutter)); padding-bottom: var(--dock-h, 0px); }
+.workspace-shell:not(.phone) .workspace-main { min-height: calc(100vh - var(--dock-h, 0px) - var(--header-h) - var(--gutter)); padding: 0; }
 
-/* The pane's ask box: two lines tall, growing to eight before it scrolls,
-   with the blue Explore inside its lower right as it always had. It keeps the
-   answer's width and sits on the player, with the base composer's fade above
-   it. */
-/* As on CFP's guide: the page fades away under the box as it scrolls, and
-   the box floats on it as a translucent silhouette with a soft shadow. */
-.workspace-shell .pane-composer { bottom: var(--dock-h, 0px); z-index: 3; max-width: 58rem; padding: var(--space-unit) 0 var(--space-part); background: linear-gradient(to bottom, rgba(16, 27, 21, 0), rgba(16, 27, 21, 0.78) var(--space-unit)); }
+/* The pane's ask box: one line tall, growing with the question up to eight
+   lines before it scrolls. A rounded field holds the textarea and the blue
+   Explore, and the radii nest: a 40px button inside 6px of padding makes a
+   52px field, so 20px inside and 26px outside. The page fades away under it
+   as it scrolls, and it floats there with a soft shadow. */
+.workspace-shell .pane-composer { bottom: var(--dock-h, 0px); z-index: 3; max-width: 58rem; padding: var(--space-unit) 0 var(--gutter); background: linear-gradient(to bottom, rgba(16, 27, 21, 0), rgba(16, 27, 21, 0.82) var(--space-unit)); }
 .workspace-shell .pane-composer::before { display: none; }
-.workspace-shell .pane-composer textarea { border-color: rgba(var(--cream-rgb), 0.16); background: rgba(34, 52, 41, 0.42); -webkit-backdrop-filter: blur(16px) saturate(1.2); backdrop-filter: blur(16px) saturate(1.2); box-shadow: 0 10px 28px rgba(0, 0, 0, 0.35); }
-/* Explore takes the brighter blue of the history's stripe, with dark ink for contrast. */
-.workspace-shell .pane-composer .question-field button[type="submit"] { background: var(--ask); color: #061423; }
-.workspace-shell .pane-composer .question-field button[type="submit"]:is(:hover, :focus-visible):not(:disabled) { background: color-mix(in srgb, var(--ask) 82%, var(--cream)); }
-.workspace-shell .pane-composer textarea { max-height: calc(1.4em * 8 + 2rem); overflow-y: auto; padding: var(--space-part) 7.5rem var(--space-part) var(--space-part); }
-.workspace-shell .pane-composer .question-field button[type="submit"] { right: var(--space-tight); bottom: var(--space-tight); }
+.workspace-shell .pane-composer .question-field { display: flex; align-items: flex-end; gap: var(--space-tight); padding: 0.375rem; border: 1px solid rgba(var(--cream-rgb), 0.16); border-radius: 1.625rem; background: rgba(34, 52, 41, 0.5); -webkit-backdrop-filter: blur(16px) saturate(1.2); backdrop-filter: blur(16px) saturate(1.2); box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35); }
+.workspace-shell .pane-composer .question-field:focus-within { border-color: rgba(var(--cream-rgb), 0.5); box-shadow: 0 0 0 3px rgba(63, 149, 220, 0.25), 0 12px 32px rgba(0, 0, 0, 0.35); }
+.workspace-shell .pane-composer textarea { flex: 1 1 auto; min-height: 2.5rem; max-height: calc(1.4em * 8 + 1.125rem); overflow-y: auto; padding: 0.5625rem var(--space-tight) 0.5625rem 0.875rem; border: 0; border-radius: 0; background: transparent; box-shadow: none; }
+.workspace-shell .pane-composer textarea:focus { outline: none; }
+/* Explore keeps its blue, with a touch of the warm rosette in the top right
+   corner: its teal at the left, a glint of the sun's gold and the burst's
+   magenta at the far edge. */
+.workspace-shell .pane-composer .question-field button[type="submit"] {
+  position: static; flex-shrink: 0; height: 2.5rem; padding: 0 1.375rem; border-radius: 1.25rem;
+  background:
+    radial-gradient(120% 140% at 100% 0%, rgba(246, 213, 59, 0.55), rgba(239, 138, 42, 0.25) 30%, transparent 55%),
+    radial-gradient(90% 120% at 100% 100%, rgba(232, 64, 127, 0.35), transparent 55%),
+    linear-gradient(100deg, #2a95a6 0%, var(--ask) 55%, #4a9fe0 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28);
+  color: #061423; font-size: var(--fs-sm); letter-spacing: 0.08em;
+}
+.workspace-shell .pane-composer .question-field button[type="submit"]:is(:hover, :focus-visible):not(:disabled) { filter: brightness(1.08) saturate(1.1); }
 /* The phone's one-line box keeps its hint on one line, trimmed rather than cut in half. */
 .workspace-shell .dock-composer textarea::placeholder { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 
@@ -141,10 +174,7 @@ html:has(.workspace-shell.phone) { scroll-padding-top: calc(3rem + env(safe-area
 .workspace-shell .player-dock-inner { width: min(1440px, calc(100% - 2rem)); margin: 0 auto; }
 .workspace-shell .player-dock .now-playing-bar { position: static; margin: 0; padding: var(--space-tight) 0; background: transparent; -webkit-backdrop-filter: none; backdrop-filter: none; border-top: 0; }
 .workspace-shell .player-dock:has(.now-playing-bar) { border-top: 1px solid var(--hair); }
-/* The Deadbot name stays put at the top of the rail; only the history under
-   it scrolls, however long it grows. */
-.workspace-shell .workspace-rail .masthead { flex-shrink: 0; padding-bottom: 0; }
-/* In the rail New chat and Clear stay put; only the threads between them scroll. */
+/* In the rail the Recent line, New chat and Clear history stay put; only the threads between them scroll. */
 .workspace-shell .workspace-rail .exploration-history { flex: 1 1 auto; min-height: 0; }
 .workspace-shell .workspace-rail .history-threads { flex: 0 1 auto; min-height: 0; align-content: start; overflow-y: auto; overscroll-behavior: contain; }
 
@@ -230,25 +260,14 @@ html:has(.workspace-shell.phone) { scroll-padding-top: calc(3rem + env(safe-area
 /* The practice loop's band sits just under the thicker track. */
 .workspace-shell .player-dock .now-playing-loop { bottom: 2px; height: 4px; }
 
-/* The rail's head: the Deadbot name, large, with the sidebar control just
-   right of it, and the tagline beneath in the serif's italic so it reads as
-   the name's subtitle rather than another rail item. Collapsed, the rail is
-   its controls alone, stacked. */
-.workspace-shell .workspace-rail .masthead { gap: var(--space-tight); padding: var(--space-content) var(--space-tight) var(--space-tight); }
-.workspace-shell .workspace-rail .wordmark { font-size: 1.75rem; line-height: 1.1; letter-spacing: -0.01em; }
-.workspace-shell .workspace-rail .tagline { max-width: 15rem; color: var(--muted); font-family: var(--serif); font-style: italic; font-variation-settings: "SOFT" 40; font-size: 0.9375rem; line-height: 1.35; }
-.workspace-shell .masthead-bar { display: flex; align-items: center; gap: var(--space-tight); width: 100%; }
-.workspace-shell .panel-toggle { display: grid; place-items: center; flex-shrink: 0; width: 32px; height: 32px; padding: 0; border: 0; border-radius: var(--r); background: none; color: var(--muted); }
+.workspace-shell .panel-toggle { display: grid; place-items: center; flex-shrink: 0; width: 40px; height: 40px; padding: 0; border: 0; border-radius: var(--row-r); background: none; color: var(--muted); }
 .workspace-shell .panel-toggle:hover { background: rgba(var(--cream-rgb), 0.06); color: var(--cream); }
 .workspace-shell .panel-toggle svg { width: 20px; height: 20px; }
-/* The site's links at the foot of the rail, under the history and quieter
-   than it, lined up with the rail's text. */
-.workspace-shell .rail-links { display: grid; gap: 2px; flex-shrink: 0; padding-top: var(--space-part); border-top: 1px solid var(--hair); font-size: 0.8125rem; line-height: 1.4; }
-.workspace-shell .rail-links a { padding: var(--space-line) var(--space-tight); border-radius: var(--r); color: var(--muted); text-decoration: none; }
-.workspace-shell .rail-links a:hover, .workspace-shell .rail-links a[aria-current="page"] { color: var(--cream); text-decoration: underline; text-decoration-color: var(--cream-underline); text-underline-offset: 0.2em; }
-.workspace-shell.history-collapsed .workspace-rail { align-items: center; }
-.workspace-shell.history-collapsed .masthead { align-items: center; padding-inline: 0; }
-.workspace-shell.history-collapsed .masthead-bar { flex-direction: column; gap: var(--space-part); }
+/* About Deadbot, in its own small panel under the history. */
+.workspace-shell .rail-links { display: grid; gap: 2px; font-size: var(--fs-sm); line-height: 1.4; }
+.workspace-shell .rail-links a { display: flex; align-items: center; gap: var(--space-tight); padding: var(--space-tight); border-radius: var(--row-r); color: var(--muted); text-decoration: none; }
+.workspace-shell .rail-links a svg { width: 16px; height: 16px; flex-shrink: 0; }
+.workspace-shell .rail-links a:hover, .workspace-shell .rail-links a[aria-current="page"] { background: rgba(var(--cream-rgb), 0.06); color: var(--cream); }
 .workspace-shell .queue-head-actions { display: flex; align-items: center; gap: var(--space-tight); margin-left: auto; }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -261,3 +280,80 @@ html:has(.workspace-shell.phone) { scroll-padding-top: calc(3rem + env(safe-area
 
 /* The foot of a finished page: Copy link, quiet, with its confirmation beside it. */
 .workspace-shell .page-foot { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-line) var(--space-part); margin: var(--space-content) 0 0; color: var(--quiet); font-size: 0.8rem; }
+
+/* ---------- The desktop frame (2026-12-03) ---------- */
+
+/* The header: the Deadbot name and its tagline on frosted glass across the
+   whole window, so the warm rosette in the top right corner glows through it.
+   It stays whatever the rails do. The name lines up with the panels' text. */
+.workspace-shell .site-header {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 40;
+  display: flex; align-items: center; gap: 0.75rem;
+  height: var(--header-h);
+  padding: 0 var(--gutter) 0 calc(max(1rem, (100% - 1440px) / 2) + var(--gutter) + 1px);
+  border-bottom: 1px solid var(--glass-edge);
+  background: rgba(14, 25, 19, 0.38);
+  -webkit-backdrop-filter: var(--rail-blur);
+  backdrop-filter: var(--rail-blur);
+}
+.workspace-shell .site-header .wordmark { font-size: var(--fs-2xl); line-height: 1; letter-spacing: -0.01em; }
+.workspace-shell .site-header .tagline { margin: 0; padding-top: 0.25rem; color: var(--muted); font-family: var(--serif); font-style: italic; font-variation-settings: "SOFT" 40; font-size: var(--fs-sm); line-height: 1.3; }
+html:has(.workspace-shell:not(.phone)) { scroll-padding-top: calc(var(--header-h, 4rem) + 1rem); }
+
+/* The rails: each a column of floating panels, held below the header and
+   stopping a gutter above the player. Only their own contents scroll. */
+.workspace-shell .workspace-rail,
+.workspace-shell .queue-rail {
+  position: sticky; top: calc(var(--header-h) + var(--gutter));
+  display: flex; flex-direction: column; gap: var(--gutter);
+  height: calc(100vh - var(--dock-h, 0px) - var(--header-h) - var(--gutter) * 2);
+  min-height: 0; margin: 0; padding: 0; font-size: 0.9rem;
+}
+.workspace-shell .queue-rail { overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none; }
+.workspace-shell .rail-panel,
+.workspace-shell .queue-panel.rail .queue-group,
+.workspace-shell .queue-panel.rail .queue-offline,
+.workspace-shell .queue-rail.collapsed {
+  padding: var(--panel-pad);
+  border: 1px solid var(--glass-edge);
+  border-radius: var(--panel-r);
+  background: var(--rail-glass);
+  -webkit-backdrop-filter: var(--rail-blur);
+  backdrop-filter: var(--rail-blur);
+  box-shadow: var(--glass-shadow);
+}
+.workspace-shell .history-panel { display: flex; flex-direction: column; flex: 1 1 auto; min-height: 0; }
+.workspace-shell .rail-panel .exploration-history { flex: 1 1 auto; min-height: 0; }
+.workspace-shell .history-empty { padding: var(--space-tight); }
+
+/* A collapsed rail: one floating strip of controls, the expand control first
+   where the collapse control sat. */
+.workspace-shell .rail-strip,
+.workspace-shell .queue-rail.collapsed { display: flex; flex-direction: column; align-items: center; gap: var(--space-line); align-self: start; height: auto; padding: 0.375rem 0; }
+.workspace-shell .rail-strip-link { display: grid; place-items: center; width: 40px; height: 40px; border-radius: var(--row-r); color: var(--muted); }
+.workspace-shell .rail-strip-link:hover { background: rgba(var(--cream-rgb), 0.06); color: var(--cream); }
+.workspace-shell .rail-strip-link svg { width: 20px; height: 20px; }
+
+/* The queue's panels: Queue with Now playing, then Up next, then Played, then
+   the offline line. Each section's text lines up with the panel heading's. */
+.workspace-shell .queue-panel.rail { gap: var(--gutter); }
+.workspace-shell .queue-panel.rail .queue-group { display: flex; flex-direction: column; gap: var(--space-line); }
+.workspace-shell .queue-panel.rail .queue-panel-head { min-height: 2.5rem; padding-left: var(--space-tight); }
+.workspace-shell .queue-panel.rail .queue-panel-head h2 { font-size: var(--fs-lg); line-height: 1.2; }
+.workspace-shell .queue-panel.rail .queue-head-actions { gap: 0; }
+.workspace-shell .queue-panel.rail .queue-section { margin: var(--space-line) 0; padding: 0 var(--space-tight); font-size: var(--fs-xs); letter-spacing: 0.08em; }
+.workspace-shell .queue-panel.rail .queue-count { font-size: var(--fs-xs); }
+.workspace-shell .queue-panel.rail .queue-now { padding: var(--space-tight); border-radius: var(--row-r); background: rgba(231, 185, 78, 0.09); }
+.workspace-shell .queue-panel.rail .queue-item { padding-left: var(--space-tight); border-radius: var(--row-r); }
+.workspace-shell .queue-panel.rail .queue-show { font-size: var(--fs-xs); }
+.workspace-shell .queue-panel.rail .queue-empty { padding: 0 var(--space-tight) var(--space-tight); }
+.workspace-shell .queue-panel.rail .queue-offline { margin-top: 0; padding: var(--space-tight) 0.75rem; font-size: var(--fs-sm); }
+.workspace-shell .queue-panel.rail .queue-offline:not(:has(p:not(:empty))) { display: none; }
+
+/* Cards: one per row, the full width of the column, with rounded corners.
+   The featured band sits between the corners rather than fighting them. */
+.workspace-shell .card { border-radius: var(--card-r); }
+.workspace-shell .card.emphasis-primary::after { left: var(--card-r); right: var(--card-r); border-radius: 0 0 2px 2px; }
+/* The listening hero is a card too: its cover at the left, inside it. */
+.workspace-shell:not(.phone) .listening-hero { grid-template-columns: 10rem minmax(0, 1fr); gap: 1.25rem; align-items: start; padding: var(--space-part); border: 1px solid var(--glass-edge); border-radius: var(--card-r); background: var(--glass); -webkit-backdrop-filter: var(--glass-blur); backdrop-filter: var(--glass-blur); box-shadow: var(--glass-shadow); }
+.workspace-shell:not(.phone) .listening-hero .hero-cover { max-width: none; border-radius: 0.25rem; box-shadow: none; }

@@ -285,16 +285,20 @@ test("on a wide desktop the queue has its own rail, and the bar's queue button g
   await vi.waitFor(() => expect(document.getElementById("queue-rail")).toHaveFocus());
 });
 
-test("the rail carries the site's links instead of a menu, and collapses to its controls", async () => {
+test("the rail carries About Deadbot instead of a menu, and collapses to its controls under a wordmark that stays", async () => {
   await openWorkspace();
   expect(within(rail()).getByRole("link", { name: "About Deadbot" })).toHaveAttribute("href", "/about");
-  expect(within(rail()).getByRole("link", { name: /About Mark Davenport/ })).toHaveAttribute("target", "_blank");
+  // About Mark Davenport lives on the About page, not in the rail.
+  expect(within(rail()).queryByRole("link", { name: /About Mark Davenport/ })).toBeNull();
   expect(within(rail()).queryByRole("button", { name: "Menu" })).toBeNull();
   fireEvent.click(within(rail()).getByRole("button", { name: "Collapse sidebar" }));
   expect(document.querySelector(".workspace-shell")).toHaveClass("history-collapsed");
   expect(within(rail()).queryByText("Recent")).toBeNull();
   expect(within(rail()).getByRole("button", { name: "New chat" })).toBeInTheDocument();
   expect(window.localStorage.getItem("deadbot.rail.history")).toBe("closed");
+  // The header keeps the name while the rail is collapsed.
+  expect(screen.getByRole("link", { name: "Deadbot" })).toBeInTheDocument();
+  expect(within(rail()).getByRole("link", { name: "About Deadbot" })).toBeInTheDocument();
   fireEvent.click(within(rail()).getByRole("button", { name: "Expand sidebar" }));
   expect(within(rail()).getByText("Recent")).toBeInTheDocument();
 });
@@ -373,9 +377,8 @@ test("on a phone, history is a drawer from the left: choosing a row closes it, E
   fireEvent.click(toggle);
   const drawer = document.getElementById("history-drawer") as HTMLElement;
   expect(drawer).not.toHaveAttribute("hidden");
-  // The site's links sit at the drawer's foot, as they do in the desktop rail.
+  // About Deadbot sits at the drawer's foot, as it does in the desktop rail.
   expect(within(drawer).getByRole("link", { name: "About Deadbot" })).toHaveAttribute("href", "/about");
-  expect(within(drawer).getByRole("link", { name: /About Mark Davenport/ })).toHaveAttribute("target", "_blank");
   expect(within(drawer).getByRole("button", { name: "New chat" })).toHaveFocus();
   fireEvent.keyDown(document, { key: "Escape" });
   expect(drawer).toHaveAttribute("hidden");
@@ -425,7 +428,7 @@ test("the wordmark goes to the start view without reloading, and history stays",
   await openWorkspace();
   ask("MSG");
   await screen.findByRole("heading", { level: 1, name: "The Garden years" });
-  const wordmark = within(rail()).getByRole("link", { name: "Deadbot" });
+  const wordmark = screen.getByRole("link", { name: "Deadbot" });
   expect(fireEvent.click(wordmark)).toBe(false);
   expect(screen.getByRole("heading", { level: 1, name: /Exploration and listening/ })).toBeInTheDocument();
   expect(rows()).toHaveLength(1);
