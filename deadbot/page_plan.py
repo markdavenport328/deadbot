@@ -87,10 +87,6 @@ class ShowItem(_Item):
             "what to hear in it. With play, they sit under the Play button and each one starts the tape at that song."
         ),
     )
-    release: str | None = Field(
-        default=None,
-        description="With play: your few words for the night's official release, linked beside Play, such as 'The complete show, released in 2013'.",
-    )
 
 
 class ShowsItem(_Item):
@@ -272,8 +268,6 @@ def body_items(item: Any) -> list[dict[str, Any]]:
             moments = _string_map(item.get("moments"))
             if moments:
                 hero["moments"] = moments
-            if release := _text(item.get("release")):
-                hero["release_label"] = release
             if play.startswith("gd-") and play != item.get("show_id"):
                 hero["start_performance_id"] = play
             else:

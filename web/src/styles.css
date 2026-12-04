@@ -868,6 +868,13 @@ html.sheet-open { overflow: hidden; }
 /* The moments to listen for, under the hero's Play and across its full width:
    a small gold play, the song with the model's line under it, and its length.
    The label is said once; each row is one moment. */
+/* The night's record: one quiet line across the player, under Play. */
+.hero-record { grid-column: 1 / -1; display: flex; align-items: center; gap: var(--space-part); padding: 0.625rem 0.75rem; border-radius: 0.5rem; background: rgba(var(--cream-rgb), 0.04); font-size: 0.875rem; }
+.hero-record-label { flex-shrink: 0; color: var(--quiet); font-size: 0.6875rem; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; }
+.hero-record-text { flex: 1 1 auto; min-width: 0; }
+.hero-record-title { color: var(--cream); font-weight: 600; }
+.hero-record-meta { color: var(--muted); }
+.hero-record-link { flex-shrink: 0; margin-left: auto; }
 .hero-moments { grid-column: 1 / -1; padding-top: var(--space-part); border-top: 1px solid var(--hair); }
 .hero-moments-label { margin: 0 0 var(--space-tight); color: var(--muted); font-size: 0.6875rem; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; }
 .hero-moments ol { display: grid; gap: 2px; margin: 0; padding: 0; list-style: none; }

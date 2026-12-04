@@ -144,8 +144,9 @@ no text at all. Each later section adds something the page has not given
 yet: another night or version to hear beside the first, a chart, or the story
 behind the night. One night appears as one component: a single player,
 starting where the visitor should start, whose moments can come from any set
-of that night. The server links the night's official release beside Play,
-in your words when you write them, so the release lives on the player too.
+of that night. The player also names the official record the night is on,
+with its year, how much of the night it holds and a Spotify link, so the
+record lives on the player too.
 
 You also decide what starts open. A show, release or song_years component
 starts open, showing everything in its entry in the list that follows. With
@@ -173,8 +174,7 @@ optional, so a component whose facts are enough can stand without them.
   song, with your one line. Its moments are the songs in that night to listen
   for, from any of its sets, each with your line on what happens in it; they
   sit under Play, each starts the tape at that song, and the night's whole
-  setlist opens beneath them. Its release is your few words for the night's
-  official record, linked beside Play.
+  setlist opens beneath them.
 - shows: a row per show with venue, date, city and play; each opens to its
   setlist, and your note goes with its row.
 - release: the record's title, kind and release date, a play or Spotify

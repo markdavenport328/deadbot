@@ -10,6 +10,7 @@ import { isUnit, unitKey } from "./units/shared";
 import { MentionRow, chunkMentions, CollapsedRow } from "./units/rows";
 import { blockHeading, sameHeading } from "./headings";
 import { Block } from "./Block";
+import { foldIntoNights } from "./fold-nights";
 import { CardFallback, ErrorBoundary } from "../core/error-boundary";
 
 function dedupeSources(sources: SourceReference[]): SourceReference[] {
@@ -81,7 +82,7 @@ function tapeLabels(tapes: Tape[]): Map<string, string> {
 // drawn (a page saved by an older build, say) leaves its own words in its
 // place and the rest of the page as it was.
 export function PageGroups({
-  groups,
+  groups: pageGroups,
   sources,
   composing,
   onFollowUp
@@ -91,6 +92,8 @@ export function PageGroups({
   composing: boolean;
   onFollowUp: FollowUp;
 }) {
+  // A night's player absorbs the cards that only repeat its night.
+  const groups = foldIntoNights(pageGroups);
   // A primary unit's facets start open only when it is the page's sole unit;
   // typography blocks (editorial and the rest) do not count.
   const unitCount = groups.reduce((count, group) => count + group.blocks.filter(isUnit).length, 0);
