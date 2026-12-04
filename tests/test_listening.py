@@ -85,13 +85,15 @@ def test_a_show_player_carries_its_moments_in_order_each_starting_the_tape_at_it
     fire, scarlet = by_title["Fire On The Mountain"], by_title["Scarlet Begonias"]
     other_show = next(row["performance_id"] for row in store.filtered_rows("performances", show_id="gd-1977-05-09"))
     page = {"answer": "Cornell earns it.", "sections": [{"items": [{
-        "type": "show", "show_id": CORNELL, "play": "Set 2", "note": "The second set never lets go.",
+        "type": "show", "show_id": CORNELL, "play": "Set 2", "note": "The second set never lets go.", "release": "The 2017 release of *the whole night*",
         "moments": {fire.performance_id: "Garcia's long climb out of the last verse.", scarlet.performance_id: "The hand-off into Fire.", other_show: "Not this night."},
     }]}]}
     plan = finish.FinishPlan.model_validate(page)
     blocks, _ = finish.resolve_items(plan.groups[0].items, grounded, [payload], store)
     hero = blocks[0]
     assert hero.type == "listening_hero" and hero.line == "The second set never lets go."
+    # The night's release sits beside Play in the model's words.
+    assert hero.link and hero.link.url == CORNELL_SPOTIFY and hero.link.label == "The 2017 release of the whole night"
     # The model's order, each song named from the library and placed in the queue; a song from another night is left out.
     assert [moment.title for moment in hero.moments] == ["Fire On The Mountain", "Scarlet Begonias"]
     assert hero.queue[hero.moments[0].queue_index].performance_id == fire.performance_id

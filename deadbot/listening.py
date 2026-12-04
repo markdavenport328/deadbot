@@ -201,6 +201,13 @@ def _moments(
     return moments
 
 
+def _plain(text: str | None) -> str:
+    """Words for a link label, which shows as plain text: markdown emphasis marks come off."""
+
+    text = re.sub(r"(\*{1,2})(\S(?:.*?\S)?)\1", r"\2", (text or "").strip())
+    return re.sub(r"(?<!\w)(_{1,2})(\S(?:.*?\S)?)\1(?!\w)", r"\2", text)
+
+
 def _hero_sets(
     show: dict[str, Any],
     tracks: list[PlayableTrack],
@@ -237,6 +244,7 @@ def listening_hero(
     start_performance_id: str | None = None,
     link: EditorialLink | None = None,
     moments: dict[str, str] | None = None,
+    release_label: str | None = None,
 ) -> ListeningHeroBlock | None:
     """Hydrate a listening hero for one show or one record.
 
@@ -282,12 +290,15 @@ def listening_hero(
                 None,
             )
             play_url = spotify or stream or None
-        # The night's official release sits beside Play, so the page never
-        # needs a second card for the same night.
+        # The night's official release sits beside Play, in the model's words
+        # when it wrote some, so the page never needs a second card for the
+        # same night.
         if tracks and not common["link"]:
             spotify = (cover_release or {}).get("spotify_album_url") or ""
             if spotify:
-                common["link"] = EditorialLink(url=spotify, label="Official release on Spotify")
+                common["link"] = EditorialLink(url=spotify, label=_plain(release_label) or "Official release on Spotify")
+            elif (release_label or "").strip():
+                logger.info("listening_hero: release words for %s, which has no release link; left out", show["show_id"])
         hero_moments = _moments(moments or {}, show_performances, tracks, store)
         return ListeningHeroBlock(
             type="listening_hero",
