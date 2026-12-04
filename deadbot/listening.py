@@ -10,12 +10,15 @@ CSV and SQLite stores behave the same. Store values are strings.
 
 from __future__ import annotations
 
+import logging
 import re
 from collections import Counter
 from typing import Any
 
 from deadbot.data import CanonicalStore, _archive_identifier
-from deadbot.experience import EditorialLink, ListeningHeroBlock, PlayableTrack
+from deadbot.experience import EditorialLink, HeroMoment, ListeningHeroBlock, PlayableTrack
+
+logger = logging.getLogger(__name__)
 
 _MUSICBRAINZ_RELEASE = re.compile(r"musicbrainz\.org/release/([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})", re.IGNORECASE)
 
@@ -159,6 +162,43 @@ def _start_index(
     return 0
 
 
+def _moments(
+    notes: dict[str, str],
+    show_performances: list[dict[str, Any]],
+    tracks: list[PlayableTrack],
+    store: CanonicalStore,
+) -> list[HeroMoment]:
+    """The model's moments in its order, each named by its song and placed in the queue.
+
+    A moment that is not a performance in this show cannot be played from
+    this player; it is left out and logged.
+    """
+
+    in_show = {row["performance_id"]: row for row in show_performances}
+    queue_index = {track.performance_id: index for index, track in enumerate(tracks)}
+    moments: list[HeroMoment] = []
+    for performance_id, note in notes.items():
+        row = in_show.get(performance_id)
+        if not row:
+            logger.info("listening_hero: moment %s is not in this show; left out", performance_id)
+            continue
+        song = store.one("songs", row.get("song_id", "")) if row.get("song_id") else None
+        title = (song or {}).get("title")
+        if not title:
+            continue
+        index = queue_index.get(performance_id)
+        moments.append(
+            HeroMoment(
+                performance_id=performance_id,
+                title=title,
+                note=(note or "").strip() or None,
+                queue_index=index,
+                duration_seconds=tracks[index].duration_seconds if index is not None else None,
+            )
+        )
+    return moments
+
+
 def listening_hero(
     store: CanonicalStore,
     *,
@@ -169,6 +209,7 @@ def listening_hero(
     start_set: str | None = None,
     start_performance_id: str | None = None,
     link: EditorialLink | None = None,
+    moments: dict[str, str] | None = None,
 ) -> ListeningHeroBlock | None:
     """Hydrate a listening hero for one show or one record.
 
@@ -214,8 +255,15 @@ def listening_hero(
                 None,
             )
             play_url = spotify or stream or None
+        # The night's official release sits beside Play, so the page never
+        # needs a second card for the same night.
+        if tracks and not common["link"]:
+            spotify = (cover_release or {}).get("spotify_album_url") or ""
+            if spotify:
+                common["link"] = EditorialLink(url=spotify, label="Official release on Spotify")
         return ListeningHeroBlock(
             type="listening_hero",
+            moments=_moments(moments or {}, show_performances, tracks, store),
             show_id=show["show_id"],
             release_id=(cover_release or {}).get("release_id") or None,
             venue_name=venue_name,

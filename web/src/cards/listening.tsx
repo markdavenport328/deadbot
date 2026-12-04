@@ -4,7 +4,7 @@
 // in this file is a control that plays in-page (see listen-control.tsx).
 import { type ReactNode, useId, useLayoutEffect, useRef, useState } from "react";
 import type { ExperienceBlock } from "../types";
-import type { PlayerTrack } from "../player/player";
+import { formatClockTime, type PlayerTrack } from "../player/player";
 import { AddToQueue, ListenControl, PlayGlyph, inPagePlay, toTrack, usePlayControl, type InPagePlay, type TrackMeta } from "./listen-control";
 import { showTile } from "./show-tile";
 import { Equalizer } from "../player/icons";
@@ -129,10 +129,46 @@ function splitVenue(venue?: string | null): { name: string | null; rest: string 
   return comma > 0 ? { name: venue.slice(0, comma), rest: venue.slice(comma + 2) } : { name: venue, rest: null };
 }
 
+type HeroMoment = NonNullable<ListeningHeroBlock["moments"]>[number];
+
+// One moment to listen for in the hero's show: its song, a small play that
+// starts the tape at that song, its length and the model's line. A song the
+// tape lacks keeps its line, without a play.
+function HeroMomentRow({ moment, queue }: { moment: HeroMoment; queue: PlayerTrack[] }) {
+  const start = moment.queue_index != null ? queue[moment.queue_index] : undefined;
+  const control = usePlayControl(start ? { start, queue } : null, "start");
+  const label = `Play ${moment.title}`;
+  return (
+    <li className="hero-moment">
+      {start ? (
+        <button
+          type="button"
+          className={`moment-play${control.mine ? " current" : ""}${control.playing ? " playing" : ""}`}
+          data-playable="in-page"
+          aria-label={control.errored ? `Retry: ${label}` : control.playing ? `Pause: ${label}` : label}
+          aria-pressed={control.mine}
+          aria-busy={control.loading}
+          onClick={control.onClick}
+        >
+          {control.playing ? <Equalizer playing /> : <PlayGlyph playing={false} />}
+        </button>
+      ) : (
+        <span className="moment-play-space" aria-hidden="true" />
+      )}
+      <span className="moment-text">
+        <span className="moment-title">{moment.title}</span>
+        {moment.note && <span className="moment-note">{moment.note}</span>}
+      </span>
+      <span className="moment-time">{moment.duration_seconds ? formatClockTime(moment.duration_seconds) : ""}</span>
+    </li>
+  );
+}
+
 // The page's lead when the answer is best heard. A show is named by its venue
 // and date together: the venue set heavy, the date light beneath it, the
 // place on the small line above. One gold Play starts the queue; at most one
-// quiet link sits beside it. Its picture is the real cover when the response
+// quiet link sits beside it. Under Play, the moments to listen for in the
+// show, each starting the tape at its song. Its picture is the real cover when the response
 // has one, and otherwise the show's tile; a cover that fails to load gives
 // way to the tile.
 export function ListeningHero({ block }: { block: ListeningHeroBlock }) {
@@ -183,6 +219,14 @@ export function ListeningHero({ block }: { block: ListeningHeroBlock }) {
           {block.link && <ListenControl url={block.link.url} label={block.link.label} className="hero-link" />}
         </div>
       </div>
+      {(block.moments ?? []).length > 0 && (
+        <div className="hero-moments">
+          <p className="hero-moments-label">Listen for</p>
+          <ol>
+            {(block.moments ?? []).map((moment) => <HeroMomentRow key={moment.performance_id} moment={moment} queue={queue} />)}
+          </ol>
+        </div>
+      )}
     </section>
   );
 }

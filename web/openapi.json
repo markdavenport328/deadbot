@@ -1874,6 +1874,60 @@
         "title": "HTTPValidationError",
         "type": "object"
       },
+      "HeroMoment": {
+        "additionalProperties": false,
+        "description": "A song in the hero's show worth listening for, with the model's line on it.\n\n``queue_index`` is where the song sits in the hero's queue, so its row\nstarts playback there; it is ``None`` when the tape lacks the song.",
+        "properties": {
+          "duration_seconds": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Duration Seconds"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          },
+          "performance_id": {
+            "title": "Performance Id",
+            "type": "string"
+          },
+          "queue_index": {
+            "anyOf": [
+              {
+                "minimum": 0.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Queue Index"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "performance_id",
+          "title"
+        ],
+        "title": "HeroMoment",
+        "type": "object"
+      },
       "ListenAction": {
         "additionalProperties": false,
         "description": "A listening destination attached to the object it plays.",
@@ -1961,6 +2015,14 @@
               }
             ],
             "title": "Location"
+          },
+          "moments": {
+            "items": {
+              "$ref": "#/components/schemas/HeroMoment"
+            },
+            "maxItems": 1000,
+            "title": "Moments",
+            "type": "array"
           },
           "play_label": {
             "anyOf": [

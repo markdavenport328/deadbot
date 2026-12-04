@@ -791,6 +791,25 @@ export interface components {
             detail?: components["schemas"]["ValidationError"][];
         };
         /**
+         * HeroMoment
+         * @description A song in the hero's show worth listening for, with the model's line on it.
+         *
+         *     ``queue_index`` is where the song sits in the hero's queue, so its row
+         *     starts playback there; it is ``None`` when the tape lacks the song.
+         */
+        HeroMoment: {
+            /** Duration Seconds */
+            duration_seconds?: number | null;
+            /** Note */
+            note?: string | null;
+            /** Performance Id */
+            performance_id: string;
+            /** Queue Index */
+            queue_index?: number | null;
+            /** Title */
+            title: string;
+        };
+        /**
          * ListenAction
          * @description A listening destination attached to the object it plays.
          */
@@ -825,6 +844,8 @@ export interface components {
             link?: components["schemas"]["EditorialLink"] | null;
             /** Location */
             location?: string | null;
+            /** Moments */
+            moments?: components["schemas"]["HeroMoment"][];
             /** Play Label */
             play_label?: string | null;
             /** Play Url */
