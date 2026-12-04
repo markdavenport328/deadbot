@@ -8,13 +8,14 @@ import { estimateBytes, formatBytes, lastSaveFailures, offlineSupported, removeT
 // The queue: what is playing, then what plays next, then what has already
 // played. A row's title plays it; its grip drags it to a new place (or moves
 // it with the arrow keys); its ⋯ menu holds every other action, including
-// Details, which opens the row in place to the song's show and recording. A
-// run of tracks from one show names the show once, at its first track, so a
-// tape reads as one night. Clear on the Up next line empties it and Clear
+// Details, which opens the row in place to the song's show and recording.
+// Every row names its show and venue in small print under the title, as Now
+// playing does. Clear on the Up next line empties it and Clear
 // on the Played line empties what has played; each keeps the playing track and
 // offers Undo for ten seconds. Each change is announced.
 //
-// The same panel serves as the workspace's right rail ("rail"), as the
+// Each part sits in its own .queue-group, which the rail floats as a
+// separate panel. The same panel serves as the workspace's right rail ("rail"), as the
 // phone's queue sheet ("sheet", QueueSheet.tsx), and as the
 // panel the bar opens above itself on phones and narrow desktops ("popover").
 
@@ -30,10 +31,6 @@ export function formatListeningTime(seconds: number): string {
 
 function showLabel(track: PlayerTrack): string {
   return [formatShowDate(track.showDate), track.venueName].filter(Boolean).join(" · ");
-}
-
-function sameShow(a: PlayerTrack | undefined, b: PlayerTrack): boolean {
-  return Boolean(a) && a!.showDate === b.showDate && a!.venueName === b.venueName;
 }
 
 function moved<T>(items: T[], from: number, to: number): T[] {
@@ -352,7 +349,7 @@ export function QueuePanel({ id, variant, onClose, panelRef, headExtra }: {
     ];
   }
 
-  function row(track: PlayerTrack, index: number, previous: PlayerTrack | undefined, upcoming: boolean) {
+  function row(track: PlayerTrack, index: number, upcoming: boolean) {
     const show = showLabel(track);
     const dragging = drag && drag.to === index;
     return (
@@ -360,7 +357,7 @@ export function QueuePanel({ id, variant, onClose, panelRef, headExtra }: {
         <span className="queue-n" aria-hidden="true">{upcoming ? index - current : ""}</span>
         <button type="button" className="queue-title" onClick={() => player.jumpTo(index)} aria-label={`Play ${track.title}`}>
           <span className="queue-title-text">{track.title}</span>
-          {show && !sameShow(previous, track) && <span className="queue-show">{show}</span>}
+          {show && <span className="queue-show">{show}</span>}
         </button>
         <span className="queue-time">{track.durationSeconds ? formatClockTime(track.durationSeconds) : ""}</span>
         {upcoming ? (
@@ -398,6 +395,7 @@ export function QueuePanel({ id, variant, onClose, panelRef, headExtra }: {
       }}
     >
       <p className="sr-only" role="status">{announcement}</p>
+      <div className="queue-group">
       <header className="queue-panel-head">
         <h2 id={headingId}>Queue</h2>
         <span className="queue-head-actions">
@@ -419,7 +417,9 @@ export function QueuePanel({ id, variant, onClose, panelRef, headExtra }: {
           <span className="queue-progress" aria-hidden="true"><span style={{ width: `${progress}%` }} /></span>
         </div>
       )}
+      </div>
 
+      <div className="queue-group">
       <p className="queue-section">
         Up next
         <span className="queue-count">
@@ -434,14 +434,15 @@ export function QueuePanel({ id, variant, onClose, panelRef, headExtra }: {
       </p>
       {upNext.length > 0 ? (
         <ol className="queue-list" ref={listRef}>
-          {upNext.map((track, offset) => row(track, first + offset, offset === 0 ? nowPlaying ?? undefined : upNext[offset - 1], true))}
+          {upNext.map((track, offset) => row(track, first + offset, true))}
         </ol>
       ) : (
         <p className="queue-empty">Nothing queued after this. Use + on any track to add it.</p>
       )}
+      </div>
 
       {(played.length > 0 || cleared?.what === "played") && (
-        <>
+        <div className="queue-group">
           <p className="queue-section">
             Played
             {cleared?.what === "played" ? (
@@ -451,9 +452,9 @@ export function QueuePanel({ id, variant, onClose, panelRef, headExtra }: {
             )}
           </p>
           <ol className="queue-list played">
-            {played.map((track, index) => row(track, index, played[index - 1], false))}
+            {played.map((track, index) => row(track, index, false))}
           </ol>
-        </>
+        </div>
       )}
 
       <OfflineLine queue={queue} />

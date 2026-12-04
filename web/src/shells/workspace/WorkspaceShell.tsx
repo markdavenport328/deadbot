@@ -15,7 +15,7 @@ import { ExplorationPane, PaneFallback, contentOf, draftContent } from "./Explor
 import { loadHistory, saveHistory } from "../../core/history-store";
 import { ErrorBoundary } from "../../core/error-boundary";
 import { PanelIcon, PanelToggle, PenIcon, useRememberedOpen } from "../../core/side-panel";
-import { RESUME_URL, atPage, currentPath, followInSite, navigate as goToPath, readPageAddress, useBackCloses, usePath, writePage } from "../../core/site-nav";
+import { atPage, currentPath, followInSite, navigate as goToPath, readPageAddress, useBackCloses, usePath, writePage } from "../../core/site-nav";
 import type { Entry } from "../../core/exploration-state";
 import "./WorkspaceShell.css";
 
@@ -50,17 +50,25 @@ function SendIcon() {
 
 const UNDO_CLEAR_SECONDS = 10;
 
-// The site's two links, at the foot of the history: in the rail on a desktop,
-// in the drawer on a phone. `onFollow` closes the drawer behind About.
+// The site's link, at the foot of the history: in the rail on a desktop, in
+// the drawer on a phone. `onFollow` closes the drawer behind About. (About
+// Mark Davenport lives on the About page.)
 function RailLinks({ onFollow }: { onFollow?: () => void }) {
   const path = usePath();
   return (
     <nav className="rail-links" aria-label="Site">
-      <a href="/about" aria-current={path === "/about" ? "page" : undefined} onClick={(event) => { if (followInSite(event, "/about")) onFollow?.(); }}>About Deadbot</a>
-      <a href={RESUME_URL} target="_blank" rel="noopener">
-        About Mark Davenport<span aria-hidden="true"> ↗</span><span className="visually-hidden"> (opens in a new tab)</span>
-      </a>
+      <a href="/about" aria-current={path === "/about" ? "page" : undefined} onClick={(event) => { if (followInSite(event, "/about")) onFollow?.(); }}><InfoIcon />About Deadbot</a>
     </nav>
+  );
+}
+
+// About's mark: an i in a circle.
+function InfoIcon() {
+  return (
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      <circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" strokeWidth="1.7" />
+      <path d="M12 11v5M12 8h.01" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" />
+    </svg>
   );
 }
 
@@ -522,7 +530,7 @@ export function WorkspaceShell({ player, queueRail = null, phonePlayer, isPhone,
     };
   }, [isPhone]);
 
-  // The dock's ask box is one line tall and grows with what is typed.
+  // The ask box is one line tall and grows with what is typed.
   useLayoutEffect(() => {
     const field = dockTextareaRef.current;
     if (!field) return;
@@ -551,9 +559,9 @@ export function WorkspaceShell({ player, queueRail = null, phonePlayer, isPhone,
     send();
   }
 
-  // One ask box: in the phone's dock (one line, a round send), or held at the
-  // foot of the answer pane on a desktop (two lines, the blue Explore inside
-  // it). Either way it grows with the question, up to the length the server takes.
+  // One ask box, one line tall: in the phone's dock (a round send), or held
+  // at the foot of the answer pane on a desktop (the blue Explore nested
+  // inside its rounded field). Either way it grows with the question, up to the length the server takes.
   function composer(dock: boolean) {
     return (
       <form className={dock ? "composer dock-composer" : "composer pane-composer"} onSubmit={(event) => { event.preventDefault(); send(); }}>
@@ -562,7 +570,7 @@ export function WorkspaceShell({ player, queueRail = null, phonePlayer, isPhone,
             id={dock ? "question-dock" : "question-pane"}
             ref={dockTextareaRef}
             aria-label="Question"
-            rows={dock ? 1 : 2}
+            rows={1}
             maxLength={MAX_QUESTION_LENGTH}
             placeholder={dock ? "Ask about a song, show, or recording" : "Ask about a song, show, source, or recording"}
             value={question}
@@ -637,7 +645,7 @@ export function WorkspaceShell({ player, queueRail = null, phonePlayer, isPhone,
 
   const showStart = shown.kind === "start" || (shown.kind === "failed" && !shown.entry && !drafted);
   const news = Boolean(pending && !pending.watching) || entries.some((entry) => entry.unseen);
-  const history = (headingId: string, inDrawer: boolean) => (
+  const history = (headingId: string, inDrawer: boolean, headExtra: ReactNode = null) => (
     <ExplorationHistory
       state={state}
       headingId={headingId}
@@ -649,6 +657,7 @@ export function WorkspaceShell({ player, queueRail = null, phonePlayer, isPhone,
       onClear={clearHistory}
       onUndo={undoClear}
       cleared={cleared !== null}
+      headExtra={headExtra}
     />
   );
 
@@ -660,22 +669,31 @@ export function WorkspaceShell({ player, queueRail = null, phonePlayer, isPhone,
           {history(drawerHeadingId, true)}
         </HistoryDrawer>
       )}
+      {!isPhone && (
+        <header className="site-header">
+          <a className="wordmark" href="/" onClick={goHome}>Deadbot</a>
+          <p className="tagline">Grateful Dead knowledge, listening, and context</p>
+        </header>
+      )}
       <div className="workspace-grid">
         {!isPhone && (
           <aside className="workspace-rail" aria-label="Explorations">
-            <header className="masthead">
-              <div className="masthead-bar">
-                {railOpen && <a className="wordmark" href="/" onClick={goHome}>Deadbot</a>}
-                <PanelToggle side="left" open={railOpen} label="sidebar" onToggle={() => setRailOpen(!railOpen)} />
+            {railOpen ? (
+              <>
+                <div className="rail-panel history-panel">
+                  {history(railHeadingId, false, <PanelToggle side="left" open={railOpen} label="sidebar" onToggle={() => setRailOpen(false)} />)}
+                </div>
+                <div className="rail-panel"><RailLinks /></div>
+              </>
+            ) : (
+              <div className="rail-panel rail-strip">
+                <PanelToggle side="left" open={railOpen} label="sidebar" onToggle={() => setRailOpen(true)} />
+                <button type="button" className="history-new icon-only" disabled={asking} onClick={actions.newChat} aria-label="New chat" data-tip="New chat">
+                  <PenIcon />
+                </button>
+                <a className="rail-strip-link" href="/about" aria-label="About Deadbot" data-tip="About Deadbot" onClick={(event) => followInSite(event, "/about")}><InfoIcon /></a>
               </div>
-              {railOpen && <p className="tagline">Grateful Dead knowledge, listening, and context</p>}
-            </header>
-            {railOpen ? history(railHeadingId, false) : (
-              <button type="button" className="history-new icon-only" disabled={asking} onClick={actions.newChat} aria-label="New chat" data-tip="New chat">
-                <PenIcon />
-              </button>
             )}
-            {railOpen && <RailLinks />}
           </aside>
         )}
         <section className="content-pane workspace-main" aria-label="Deadbot guide">

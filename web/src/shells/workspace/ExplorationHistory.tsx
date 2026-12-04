@@ -1,18 +1,19 @@
+import type { ReactNode } from "react";
 import { isAsking, type Entry, type ExplorationState, type Pending } from "../../core/exploration-state";
 import { threadStarts } from "../../core/history-store";
 import { PenIcon } from "../../core/side-panel";
 import "./WorkspaceShell.css";
 
-// The visitor's explorations, saved in this browser: New chat at the top,
-// then Recent, one thread per question asked fresh (newest first), each
+// The visitor's explorations, saved in this browser: the Recent heading
+// (with the rail's collapse control beside it), New chat under it, then one thread per question asked fresh (newest first), each
 // opening with that question and its follow-ups indented beneath it in the
 // order they were asked. A row reopens its page without asking again. A
 // request in flight shows where it will land and carries on while the
 // visitor looks at other pages; its row goes back to it. So does the row of
 // one that did not finish. A page that finished while the visitor was
-// elsewhere is marked until they open it. Clear, on the Recent line, empties
+// elsewhere is marked until they open it. Clear history, at the foot, empties
 // the list, with Undo for a few seconds.
-export function ExplorationHistory({ state, onNavigate, onShowPending, onStop, onRetry, onNewChat, onClear, onUndo, cleared = false, headingId }: {
+export function ExplorationHistory({ state, onNavigate, onShowPending, onStop, onRetry, onNewChat, onClear, onUndo, cleared = false, headingId, headExtra = null }: {
   state: ExplorationState;
   onNavigate(index: number): void;
   onShowPending?(): void;
@@ -23,6 +24,7 @@ export function ExplorationHistory({ state, onNavigate, onShowPending, onStop, o
   onUndo?(): void;
   cleared?: boolean;
   headingId: string;
+  headExtra?: ReactNode; // the rail's collapse control, at the end of the Recent line
 }) {
   const { entries, cursor, pending, startView } = state;
   const asking = isAsking(state);
@@ -64,17 +66,11 @@ export function ExplorationHistory({ state, onNavigate, onShowPending, onStop, o
   const freshPending = pending && pending.baseEntryId === null ? pending : null;
   return (
     <div className="exploration-history">
-      <button type="button" className="history-new" disabled={asking} onClick={onNewChat}><PenIcon />New chat</button>
       <div className="history-head">
         <h2 id={headingId}>Recent</h2>
-        {(entries.length > 0 || cleared) && onClear && (
-          cleared ? (
-            <button type="button" className="history-clear" onClick={onUndo} aria-label="Undo clearing history">Undo</button>
-          ) : (
-            <button type="button" className="history-clear" disabled={asking} onClick={onClear} aria-label="Clear history">Clear</button>
-          )
-        )}
+        {headExtra}
       </div>
+      <button type="button" className="history-new" disabled={asking} onClick={onNewChat}><PenIcon />New chat</button>
       {entries.length === 0 && !pending ? (
         <p className="history-empty">{cleared ? "History cleared." : "Your questions will gather here."}</p>
       ) : (
@@ -92,6 +88,15 @@ export function ExplorationHistory({ state, onNavigate, onShowPending, onStop, o
             );
           })}
         </ul>
+      )}
+      {(entries.length > 0 || cleared) && onClear && (
+        <div className="history-foot">
+          {cleared ? (
+            <button type="button" className="history-clear" onClick={onUndo} aria-label="Undo clearing history">Cleared. Undo</button>
+          ) : (
+            <button type="button" className="history-clear" disabled={asking} onClick={onClear} aria-label="Clear history">Clear history</button>
+          )}
+        </div>
       )}
     </div>
   );

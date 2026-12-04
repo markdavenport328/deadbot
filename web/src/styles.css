@@ -363,9 +363,6 @@ html.sheet-open { overflow: hidden; }
 .group-sequence .group-blocks > .card { grid-column: 1 / -1; }
 .group-sequence .group-blocks > *::before { counter-increment: step; content: counter(step); position: absolute; left: -3.25rem; top: 0; width: 2rem; height: 2rem; border: 1px solid var(--cream-rule); border-radius: 999px; color: var(--cream); font-family: var(--serif); font-variation-settings: "SOFT" 40; font-size: 0.95rem; font-weight: 600; line-height: 2rem; text-align: center; background: #14221b; }
 @media (min-width: 861px) {
-  .group-comparison .group-blocks { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .group-comparison .group-blocks > .card { grid-column: auto; }
-  .group-comparison .group-blocks > .typography-block, .group-comparison .group-blocks > .mention-list { grid-column: 1 / -1; }
   .group-comparison .group-blocks > .card .criteria .judgment { font-size: 0.92rem; }
 }
 .group-argument .group-heading.claim { border-left: 3px solid var(--cream-rule); padding-left: var(--space-part); }
@@ -376,7 +373,8 @@ html.sheet-open { overflow: hidden; }
   .group-sequence .group-blocks > *::before { left: -1.75rem; width: 1.4rem; height: 1.4rem; line-height: 1.4rem; font-size: 0.8rem; }
 }
 .era-performances .list-item-label, .mention .list-item-label { overflow-wrap: anywhere; }
-.card { grid-column: span 6; background: var(--card-bg); box-shadow: var(--card-shadow); border-radius: var(--r); padding: var(--space-content) var(--space-content) var(--space-content); position: relative; }
+/* Every card takes the full width of its column: one card per row, never paired. */
+.card { grid-column: 1 / -1; background: var(--card-bg); box-shadow: var(--card-shadow); border-radius: var(--r); padding: var(--space-content) var(--space-content) var(--space-content); position: relative; }
 .typography-block { grid-column: 1 / -1; max-width: 58rem; }
 /* The one control that speaks to the thread. Blue asks: every path back into
    the conversation shares this border and hover color. */
@@ -696,8 +694,7 @@ html.sheet-open { overflow: hidden; }
 /* Emphasis: how much of the page one object earns. */
 .card.emphasis-primary { grid-column: 1 / -1; background: rgba(4, 10, 6, 0.46); padding-top: var(--space-content); }
 .card.emphasis-primary::after { content: ""; position: absolute; top: 0; left: 0; right: 0; height: 3px; background: linear-gradient(90deg, var(--featured-start), var(--featured-mid) 45%, var(--featured-end)); }
-.card.emphasis-supporting { grid-column: span 12; padding: var(--space-part) var(--space-part); }
-@media (min-width: 861px) { .card.emphasis-supporting { grid-column: span 6; } }
+.card.emphasis-supporting { grid-column: 1 / -1; padding: var(--space-part) var(--space-part); }
 
 /* Cards that share a row must not inherit the stacked-unit spacing. */
 @media (min-width: 861px) {
