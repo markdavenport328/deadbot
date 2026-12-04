@@ -67,7 +67,7 @@ class Settings:
     ollama_model: str = "qwen3:8b"
     ollama_base_url: str = "http://127.0.0.1:11434"
     ollama_thinking: bool = False
-    openai_model: str = "gpt-4o-mini"
+    openai_model: str = "gpt-6-luna"
     openai_base_url: str | None = None
     openai_api_key: str | None = None
     # Reasoning effort for OpenAI reasoning models (minimal, low, medium, high).
@@ -157,7 +157,7 @@ class Settings:
             ollama_base_url=value("DEADBOT_OLLAMA_BASE_URL", "http://127.0.0.1:11434") or "http://127.0.0.1:11434",
             ollama_thinking=_as_bool(value("DEADBOT_OLLAMA_THINKING"), False),
             model_streaming=_as_bool(value("DEADBOT_MODEL_STREAMING"), model_provider == "openai"),
-            openai_model=value("DEADBOT_OPENAI_MODEL", "gpt-4o-mini") or "gpt-4o-mini",
+            openai_model=value("DEADBOT_OPENAI_MODEL", "gpt-6-luna") or "gpt-6-luna",
             openai_base_url=value("DEADBOT_OPENAI_BASE_URL") or None,
             openai_api_key=value("OPENAI_API_KEY"),
             openai_reasoning_effort=(value("DEADBOT_OPENAI_REASONING_EFFORT") or "").strip().lower() or None,

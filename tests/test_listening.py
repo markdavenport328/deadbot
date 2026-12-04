@@ -69,10 +69,41 @@ def test_listening_hero_drops_an_ungrounded_link_and_an_ungrounded_show():
     grounded = finish.grounded_context([payload])
     plan = _hero_plan(show_id=CORNELL, link={"url": "https://example.com/not-returned", "label": "Elsewhere"})
     blocks, _ = finish.resolve_items(plan.groups[0].items[:1], grounded, [payload], store)
-    assert blocks[0].link is None
+    # The ungrounded link is gone; the night's own release stands beside Play.
+    assert blocks[0].link and blocks[0].link.url == CORNELL_SPOTIFY
     plan = _hero_plan(show_id="gd-1972-08-27")
     blocks, _ = finish.resolve_items(plan.groups[0].items[:1], grounded, [payload], store)
     assert blocks == []
+
+
+def test_a_show_player_carries_its_moments_in_order_each_starting_the_tape_at_its_song():
+    store = CanonicalStore()
+    payload = store.show_context(store.resolve_show("1977-05-08"))
+    grounded = finish.grounded_context([payload])
+    hero_tracks = listening.playable_show_tracks(CORNELL, store)[0]
+    by_title = {track.title: track for track in hero_tracks}
+    fire, scarlet = by_title["Fire On The Mountain"], by_title["Scarlet Begonias"]
+    other_show = next(row["performance_id"] for row in store.filtered_rows("performances", show_id="gd-1977-05-09"))
+    page = {"answer": "Cornell earns it.", "sections": [{"items": [{
+        "type": "show", "show_id": CORNELL, "play": "Set 2", "note": "The second set never lets go.",
+        "moments": {fire.performance_id: "Garcia's long climb out of the last verse.", scarlet.performance_id: "The hand-off into Fire.", other_show: "Not this night."},
+    }]}]}
+    plan = finish.FinishPlan.model_validate(page)
+    blocks, _ = finish.resolve_items(plan.groups[0].items, grounded, [payload], store)
+    hero = blocks[0]
+    assert hero.type == "listening_hero" and hero.line == "The second set never lets go."
+    # The model's order, each song named from the library and placed in the queue; a song from another night is left out.
+    assert [moment.title for moment in hero.moments] == ["Fire On The Mountain", "Scarlet Begonias"]
+    assert hero.queue[hero.moments[0].queue_index].performance_id == fire.performance_id
+    assert hero.moments[0].note == "Garcia's long climb out of the last verse."
+    assert hero.moments[0].duration_seconds == fire.duration_seconds
+    # The night's whole setlist rides along, from the library, on the player's own tape, with the moments marked.
+    assert [section.label for section in hero.sets] == ["Set 1", "Set 2", "Encore"]
+    songs = [song for section in hero.sets for song in section.songs]
+    assert {song.performance_id for song in songs if song.highlighted} == {fire.performance_id, scarlet.performance_id}
+    queued = {track.performance_id: track.audio_url for track in hero.queue}
+    assert all(song.audio_url == queued.get(song.performance_id) for song in songs)
+    assert next(song for song in songs if song.performance_id == scarlet.performance_id).segue_into_next
 
 
 def test_listening_hero_for_a_record_shows_its_cover_and_plays_it_on_spotify():

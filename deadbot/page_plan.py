@@ -80,6 +80,13 @@ class ShowItem(_Item):
         default=None,
         description="Start the player here and make it the page's opening player: a set label such as 'Set 2', or a performance_id.",
     )
+    moments: dict[str, str] | None = Field(
+        default=None,
+        description=(
+            "Songs in this show to listen for, keyed by performance_id, in the order to hear them, each with your line on "
+            "what to hear in it. With play, they sit under the Play button and each one starts the tape at that song."
+        ),
+    )
 
 
 class ShowsItem(_Item):
@@ -258,6 +265,9 @@ def body_items(item: Any) -> list[dict[str, Any]]:
         play = _text(item.get("play"))
         if play:
             hero: dict[str, Any] = {"type": "listening_hero", "show_id": item.get("show_id"), "line": note or title}
+            moments = _string_map(item.get("moments"))
+            if moments:
+                hero["moments"] = moments
             if play.startswith("gd-") and play != item.get("show_id"):
                 hero["start_performance_id"] = play
             else:
@@ -271,6 +281,8 @@ def body_items(item: Any) -> list[dict[str, Any]]:
             "note": note,
             "disclosure": disclosure,
             "visible_facets": ["listen", "setlist"] if disclosure == "collapsed" else ["listen", "setlist", "guests"],
+            # Without play, the moments are marked in the setlist and offered first.
+            "highlighted_performance_ids": list(_string_map(item.get("moments"))),
         }]
     if kind == "shows":
         notes = _string_map(item.get("notes"))

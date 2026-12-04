@@ -10,12 +10,15 @@ CSV and SQLite stores behave the same. Store values are strings.
 
 from __future__ import annotations
 
+import logging
 import re
 from collections import Counter
 from typing import Any
 
 from deadbot.data import CanonicalStore, _archive_identifier
-from deadbot.experience import EditorialLink, ListeningHeroBlock, PlayableTrack
+from deadbot.experience import EditorialLink, HeroMoment, ListeningHeroBlock, PlayableTrack, SetlistSection
+
+logger = logging.getLogger(__name__)
 
 _MUSICBRAINZ_RELEASE = re.compile(r"musicbrainz\.org/release/([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})", re.IGNORECASE)
 
@@ -115,11 +118,13 @@ def playable_show_tracks(show_id: str, store: CanonicalStore, identifier: str | 
 
 
 def _show_release(show_id: str, store: CanonicalStore, performance_ids: list[str]) -> dict[str, Any] | None:
-    """The official release most devoted to this show that has cover art.
+    """The official release most devoted to this show.
 
     The release carrying the most of the show's performances wins; a tie
     goes to the release with the fewest tracks overall, the one that is this
-    show rather than a box set that contains it.
+    show rather than a box set that contains it. A release without cover art
+    still counts: a compilation with one song from the night, cover or not,
+    is not the night's release.
     """
 
     if not performance_ids:
@@ -128,7 +133,7 @@ def _show_release(show_id: str, store: CanonicalStore, performance_ids: list[str
     counts.pop("", None)
     if not counts:
         return None
-    releases = [row for row in store.rows_in("official_releases", "release_id", set(counts)) if musicbrainz_release_id(row)]
+    releases = list(store.rows_in("official_releases", "release_id", set(counts)))
     if not releases:
         return None
     sizes = Counter(row.get("release_id", "") for row in store.rows_in("official_release_tracks", "release_id", {row["release_id"] for row in releases}))
@@ -159,6 +164,68 @@ def _start_index(
     return 0
 
 
+def _moments(
+    notes: dict[str, str],
+    show_performances: list[dict[str, Any]],
+    tracks: list[PlayableTrack],
+    store: CanonicalStore,
+) -> list[HeroMoment]:
+    """The model's moments in its order, each named by its song and placed in the queue.
+
+    A moment that is not a performance in this show cannot be played from
+    this player; it is left out and logged.
+    """
+
+    in_show = {row["performance_id"]: row for row in show_performances}
+    queue_index = {track.performance_id: index for index, track in enumerate(tracks)}
+    moments: list[HeroMoment] = []
+    for performance_id, note in notes.items():
+        row = in_show.get(performance_id)
+        if not row:
+            logger.info("listening_hero: moment %s is not in this show; left out", performance_id)
+            continue
+        song = store.one("songs", row.get("song_id", "")) if row.get("song_id") else None
+        title = (song or {}).get("title")
+        if not title:
+            continue
+        index = queue_index.get(performance_id)
+        moments.append(
+            HeroMoment(
+                performance_id=performance_id,
+                title=title,
+                note=(note or "").strip() or None,
+                queue_index=index,
+                duration_seconds=tracks[index].duration_seconds if index is not None else None,
+            )
+        )
+    return moments
+
+
+def _hero_sets(
+    show: dict[str, Any],
+    tracks: list[PlayableTrack],
+    highlighted: set[str],
+    store: CanonicalStore,
+) -> list[SetlistSection]:
+    """The night's setlist as the show card draws it, playing from the hero's own tape.
+
+    The setlist comes from the library's record of the show, so a song the
+    tape lacks still appears, without a play. Each playable song takes its
+    audio from the hero's queue, so a row and Play never mix two tapes.
+    """
+
+    from deadbot.composition import _setlist_sections
+
+    sets = _setlist_sections(store.show_context(show), store, frozenset(highlighted))
+    by_performance = {track.performance_id: track for track in tracks}
+    for section in sets:
+        for song in section.songs:
+            track = by_performance.get(song.performance_id)
+            song.audio_url = track.audio_url if track else None
+            song.duration_seconds = (track.duration_seconds if track else None) or song.duration_seconds
+    return sets
+
+
 def listening_hero(
     store: CanonicalStore,
     *,
@@ -169,6 +236,7 @@ def listening_hero(
     start_set: str | None = None,
     start_performance_id: str | None = None,
     link: EditorialLink | None = None,
+    moments: dict[str, str] | None = None,
 ) -> ListeningHeroBlock | None:
     """Hydrate a listening hero for one show or one record.
 
@@ -214,8 +282,17 @@ def listening_hero(
                 None,
             )
             play_url = spotify or stream or None
+        # The night's official release sits beside Play, so the page never
+        # needs a second card for the same night.
+        if tracks and not common["link"]:
+            spotify = (cover_release or {}).get("spotify_album_url") or ""
+            if spotify:
+                common["link"] = EditorialLink(url=spotify, label="Official release on Spotify")
+        hero_moments = _moments(moments or {}, show_performances, tracks, store)
         return ListeningHeroBlock(
             type="listening_hero",
+            moments=hero_moments,
+            sets=_hero_sets(show, tracks, {moment.performance_id for moment in hero_moments}, store),
             show_id=show["show_id"],
             release_id=(cover_release or {}).get("release_id") or None,
             venue_name=venue_name,

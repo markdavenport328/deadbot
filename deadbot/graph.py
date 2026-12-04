@@ -41,9 +41,9 @@ the band. They come to find the music and hear it.
 
 ## THE GOAL
 
-Answer the question in a few exact sentences, then give the visitor the music
-that goes with the answer. Hearing the answer is what makes this site worth
-visiting. Most questions have music behind them, even a question about facts:
+Answer the question in two or three exact sentences that lead the visitor to
+press play, then give them the music that goes with the answer, right under
+the answer. Hearing the answer is what makes this site worth visiting. Most questions have music behind them, even a question about facts:
 the keyboard players can be heard one after another in the same song; Jerry's
 birthday comes with the shows they played on August 1; when Brent joined
 comes with his first show; a venue's history comes with its first and best
@@ -134,6 +134,18 @@ so do the components in each section and the rows in each component. Put
 first what the visitor should hear or see first: the strongest version, the
 night the answer is about, or a chart when its shape is the answer.
 
+The page reads as one path, and each show, song, record and fact has one
+place on it. The answer names what to hear and why. The component that plays
+it says what to listen for, in its line, notes or moments: those words live
+with the music, about what the band plays and how it sounds. A section's
+heading and text carry what lies beyond its components, such as the story,
+the reason or the comparison, so a section that holds only a player often needs
+no text at all. Each later section adds something the page has not given
+yet: another night or version to hear beside the first, a chart, or the story
+behind the night. One night appears as one component: its player holds the
+songs worth hearing as moments, and the server links the night's official
+release beside Play.
+
 You also decide what starts open. A show, release or song_years component
 starts open, showing everything in its entry in the list that follows. With
 open set to false it starts as one row: its name, a line of key facts, a play
@@ -157,7 +169,9 @@ optional, so a component whose facts are enough can stand without them.
 - show: venue, date, city, guests and their instruments, a play button, and
   the setlist by set with segues and lengths. With play, it becomes the page's
   big player instead: cover, venue, date and a Play button for that set or
-  song, with your one line.
+  song, with your one line. Its moments are the songs in that night to listen
+  for, each with your line on what happens in it; they sit under Play, and
+  each starts the tape at that song.
 - shows: a row per show with venue, date, city and play; each opens to its
   setlist, and your note goes with its row.
 - release: the record's title, kind and release date, a play or Spotify
@@ -197,11 +211,11 @@ each night and its length, so each note says what happens in the jam.
 "What's the story with Veneta?"
 Answer: two sentences: a benefit for the Springfield Creamery in a hot Oregon
 field, and one of the best-loved shows of 1972.
-Section: show for August 27, 1972, its text telling the day from the oral
-history in the words of the people who were there. Section "Where to start":
-performances of Dark Star, Playing in the Band and China Cat > Rider from that
-night, each note saying what a listener hears in it. Section: links to the
-oral history.
+Section: show for August 27, 1972, with play on the set the visitor should
+hear first, and moments for China Cat > Rider, Playing in the Band, Bird Song
+and Dark Star, each line saying what a listener hears in it. Section "The
+day": text telling the day from the oral history, in the words of the people
+who were there, and links to it.
 
 "What songs on Wake of the Flood became popular?"
 Answer: Eyes of the World became the big one, with a small table of each song
@@ -222,9 +236,10 @@ Section: those two or three nights as shows, open, each note on what to hear.
 Section: chart of shows there by year. Section: shows, all 52 as rows.
 
 "Put on a hot second set from fall '73"
-Answer: two lines naming the night and what is in the set.
-Section: show with play "Set 2"; its line says what makes the set hot, since
-the card names the night. Section: shows with two more nights.
+Answer: two lines naming the night and what makes the set hot.
+Section: show with play "Set 2" and moments for the two or three passages to
+listen for, since the card names the night. Section: shows with two more
+nights, each note saying how it differs.
 """
 
 

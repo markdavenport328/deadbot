@@ -785,6 +785,20 @@ class EditorialLink(ModelAuthored):
     label: str
 
 
+class HeroMoment(ExperienceModel):
+    """A song in the hero's show worth listening for, with the model's line on it.
+
+    ``queue_index`` is where the song sits in the hero's queue, so its row
+    starts playback there; it is ``None`` when the tape lacks the song.
+    """
+
+    performance_id: str
+    title: str
+    note: str | None = None
+    queue_index: int | None = Field(default=None, ge=0)
+    duration_seconds: int | None = None
+
+
 class ListeningHeroBlock(ExperienceModel):
     """The page's lead when the answer is best heard: a cover, a name and one Play.
 
@@ -815,6 +829,11 @@ class ListeningHeroBlock(ExperienceModel):
     image_url: str | None = None
     image_alt: str | None = None
     link: EditorialLink | None = None
+    # The moments to listen for in this show, in the model's order.
+    moments: list[HeroMoment] = Field(default_factory=list, max_length=LIST_CEILING)
+    # The night's setlist by set, from the library; each song plays from the
+    # same tape as Play, and the moments are highlighted.
+    sets: list[SetlistSection] = Field(default_factory=list, max_length=LIST_CEILING)
 
 
 class PullQuoteBlock(ModelAuthored):
