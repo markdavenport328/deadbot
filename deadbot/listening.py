@@ -16,7 +16,7 @@ from collections import Counter
 from typing import Any
 
 from deadbot.data import CanonicalStore, _archive_identifier
-from deadbot.experience import EditorialLink, HeroMoment, ListeningHeroBlock, PlayableTrack
+from deadbot.experience import EditorialLink, HeroMoment, ListeningHeroBlock, PlayableTrack, SetlistSection
 
 logger = logging.getLogger(__name__)
 
@@ -201,6 +201,31 @@ def _moments(
     return moments
 
 
+def _hero_sets(
+    show: dict[str, Any],
+    tracks: list[PlayableTrack],
+    highlighted: set[str],
+    store: CanonicalStore,
+) -> list[SetlistSection]:
+    """The night's setlist as the show card draws it, playing from the hero's own tape.
+
+    The setlist comes from the library's record of the show, so a song the
+    tape lacks still appears, without a play. Each playable song takes its
+    audio from the hero's queue, so a row and Play never mix two tapes.
+    """
+
+    from deadbot.composition import _setlist_sections
+
+    sets = _setlist_sections(store.show_context(show), store, frozenset(highlighted))
+    by_performance = {track.performance_id: track for track in tracks}
+    for section in sets:
+        for song in section.songs:
+            track = by_performance.get(song.performance_id)
+            song.audio_url = track.audio_url if track else None
+            song.duration_seconds = (track.duration_seconds if track else None) or song.duration_seconds
+    return sets
+
+
 def listening_hero(
     store: CanonicalStore,
     *,
@@ -263,9 +288,11 @@ def listening_hero(
             spotify = (cover_release or {}).get("spotify_album_url") or ""
             if spotify:
                 common["link"] = EditorialLink(url=spotify, label="Official release on Spotify")
+        hero_moments = _moments(moments or {}, show_performances, tracks, store)
         return ListeningHeroBlock(
             type="listening_hero",
-            moments=_moments(moments or {}, show_performances, tracks, store),
+            moments=hero_moments,
+            sets=_hero_sets(show, tracks, {moment.performance_id for moment in hero_moments}, store),
             show_id=show["show_id"],
             release_id=(cover_release or {}).get("release_id") or None,
             venue_name=venue_name,

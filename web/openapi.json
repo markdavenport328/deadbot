@@ -2109,6 +2109,14 @@
             ],
             "title": "Release Title"
           },
+          "sets": {
+            "items": {
+              "$ref": "#/components/schemas/SetlistSection"
+            },
+            "maxItems": 1000,
+            "title": "Sets",
+            "type": "array"
+          },
           "show_date": {
             "anyOf": [
               {

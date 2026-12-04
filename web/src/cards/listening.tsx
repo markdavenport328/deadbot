@@ -7,6 +7,8 @@ import type { ExperienceBlock } from "../types";
 import { formatClockTime, type PlayerTrack } from "../player/player";
 import { AddToQueue, ListenControl, PlayGlyph, inPagePlay, toTrack, usePlayControl, type InPagePlay, type TrackMeta } from "./listen-control";
 import { showTile } from "./show-tile";
+import { Drawer } from "./components";
+import { SetlistPanel } from "./setlist";
 import { Equalizer } from "../player/icons";
 import warmRosette from "../assets/rosette-warm.svg";
 import coolRosette from "../assets/rosette-cool.svg";
@@ -168,7 +170,8 @@ function HeroMomentRow({ moment, queue }: { moment: HeroMoment; queue: PlayerTra
 // and date together: the venue set heavy, the date light beneath it, the
 // place on the small line above. One gold Play starts the queue; at most one
 // quiet link sits beside it. Under Play, the moments to listen for in the
-// show, each starting the tape at its song. Its picture is the real cover when the response
+// show, each starting the tape at its song, and a closed Setlist tab with the
+// whole night, every row on the same tape as Play. Its picture is the real cover when the response
 // has one, and otherwise the show's tile; a cover that fails to load gives
 // way to the tile.
 export function ListeningHero({ block }: { block: ListeningHeroBlock }) {
@@ -225,6 +228,19 @@ export function ListeningHero({ block }: { block: ListeningHeroBlock }) {
           <ol>
             {(block.moments ?? []).map((moment) => <HeroMomentRow key={moment.performance_id} moment={moment} queue={queue} />)}
           </ol>
+        </div>
+      )}
+      {isShow && (block.sets ?? []).length > 0 && (
+        <div className="hero-drawer">
+          <Drawer
+            initialOpen={null}
+            tabs={[{
+              id: "setlist",
+              label: "Setlist",
+              count: (block.sets ?? []).reduce((total, set) => total + set.songs.length, 0),
+              content: <SetlistPanel sets={block.sets ?? []} showMeta={meta} />
+            }]}
+          />
         </div>
       )}
     </section>

@@ -97,6 +97,13 @@ def test_a_show_player_carries_its_moments_in_order_each_starting_the_tape_at_it
     assert hero.queue[hero.moments[0].queue_index].performance_id == fire.performance_id
     assert hero.moments[0].note == "Garcia's long climb out of the last verse."
     assert hero.moments[0].duration_seconds == fire.duration_seconds
+    # The night's whole setlist rides along, from the library, on the player's own tape, with the moments marked.
+    assert [section.label for section in hero.sets] == ["Set 1", "Set 2", "Encore"]
+    songs = [song for section in hero.sets for song in section.songs]
+    assert {song.performance_id for song in songs if song.highlighted} == {fire.performance_id, scarlet.performance_id}
+    queued = {track.performance_id: track.audio_url for track in hero.queue}
+    assert all(song.audio_url == queued.get(song.performance_id) for song in songs)
+    assert next(song for song in songs if song.performance_id == scarlet.performance_id).segue_into_next
 
 
 def test_listening_hero_for_a_record_shows_its_cover_and_plays_it_on_spotify():

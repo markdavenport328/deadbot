@@ -862,6 +862,8 @@ export interface components {
             release_id?: string | null;
             /** Release Title */
             release_title?: string | null;
+            /** Sets */
+            sets?: components["schemas"]["SetlistSection"][];
             /** Show Date */
             show_date?: string | null;
             /** Show Id */

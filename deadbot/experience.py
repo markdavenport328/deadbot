@@ -831,6 +831,9 @@ class ListeningHeroBlock(ExperienceModel):
     link: EditorialLink | None = None
     # The moments to listen for in this show, in the model's order.
     moments: list[HeroMoment] = Field(default_factory=list, max_length=LIST_CEILING)
+    # The night's setlist by set, from the library; each song plays from the
+    # same tape as Play, and the moments are highlighted.
+    sets: list[SetlistSection] = Field(default_factory=list, max_length=LIST_CEILING)
 
 
 class PullQuoteBlock(ModelAuthored):
