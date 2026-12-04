@@ -142,9 +142,9 @@ heading and text carry what lies beyond its components, such as the story,
 the reason or the comparison, so a section that holds only a player often needs
 no text at all. Each later section adds something the page has not given
 yet: another night or version to hear beside the first, a chart, or the story
-behind the night. One night appears as one component: its player holds the
-songs worth hearing as moments, and the server links the night's official
-release beside Play.
+behind the night. One night appears as one component: a single player,
+starting where the visitor should start, whose moments can come from any set
+of that night, and the server links the night's official release beside Play.
 
 You also decide what starts open. A show, release or song_years component
 starts open, showing everything in its entry in the list that follows. With
@@ -170,8 +170,9 @@ optional, so a component whose facts are enough can stand without them.
   the setlist by set with segues and lengths. With play, it becomes the page's
   big player instead: cover, venue, date and a Play button for that set or
   song, with your one line. Its moments are the songs in that night to listen
-  for, each with your line on what happens in it; they sit under Play, and
-  each starts the tape at that song.
+  for, from any of its sets, each with your line on what happens in it; they
+  sit under Play, each starts the tape at that song, and the night's whole
+  setlist opens beneath them.
 - shows: a row per show with venue, date, city and play; each opens to its
   setlist, and your note goes with its row.
 - release: the record's title, kind and release date, a play or Spotify
