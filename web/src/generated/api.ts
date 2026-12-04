@@ -810,6 +810,34 @@ export interface components {
             title: string;
         };
         /**
+         * HeroRecord
+         * @description The official record a show player's night is on, as one line inside the player.
+         *
+         *     ``night_songs`` is how many of the night's performances the record holds,
+         *     and ``whole_night`` is true when it holds nearly all of them. Every part
+         *     is a library fact.
+         */
+        HeroRecord: {
+            /**
+             * Night Songs
+             * @default 0
+             */
+            night_songs: number;
+            /** Release Date */
+            release_date?: string | null;
+            /** Release Id */
+            release_id: string;
+            /** Spotify Url */
+            spotify_url?: string | null;
+            /** Title */
+            title: string;
+            /**
+             * Whole Night
+             * @default false
+             */
+            whole_night: boolean;
+        };
+        /**
          * ListenAction
          * @description A listening destination attached to the object it plays.
          */
@@ -852,6 +880,7 @@ export interface components {
             play_url?: string | null;
             /** Queue */
             queue?: components["schemas"]["PlayableTrack"][];
+            record?: components["schemas"]["HeroRecord"] | null;
             /** Recording Details Url */
             recording_details_url?: string | null;
             /** Recording Identifier */

@@ -1928,6 +1928,59 @@
         "title": "HeroMoment",
         "type": "object"
       },
+      "HeroRecord": {
+        "additionalProperties": false,
+        "description": "The official record a show player's night is on, as one line inside the player.\n\n``night_songs`` is how many of the night's performances the record holds,\nand ``whole_night`` is true when it holds nearly all of them. Every part\nis a library fact.",
+        "properties": {
+          "night_songs": {
+            "default": 0,
+            "minimum": 0.0,
+            "title": "Night Songs",
+            "type": "integer"
+          },
+          "release_date": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Release Date"
+          },
+          "release_id": {
+            "title": "Release Id",
+            "type": "string"
+          },
+          "spotify_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Spotify Url"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "whole_night": {
+            "default": false,
+            "title": "Whole Night",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "release_id",
+          "title"
+        ],
+        "title": "HeroRecord",
+        "type": "object"
+      },
       "ListenAction": {
         "additionalProperties": false,
         "description": "A listening destination attached to the object it plays.",
@@ -2053,6 +2106,16 @@
             "maxItems": 1000,
             "title": "Queue",
             "type": "array"
+          },
+          "record": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/HeroRecord"
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "recording_details_url": {
             "anyOf": [

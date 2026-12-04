@@ -576,7 +576,6 @@ class ListeningHeroRef(_PlanModel):
         default_factory=dict,
         description="Songs in this show to listen for, keyed by performance_id, each with your line on what to hear.",
     )
-    release_label: str | None = Field(default=None, description="Your words for the night's official release, linked beside Play.")
 
 
 def _emphasis_for(ref: Any) -> Emphasis:
@@ -1199,7 +1198,6 @@ def _resolve_reference(
             start_performance_id=start_performance_id,
             link=link,
             moments={key: keep_grounded_links(note, grounded.urls) if note else note for key, note in (item.moments or {}).items()},
-            release_label=item.release_label,
         )
         return block, []
 

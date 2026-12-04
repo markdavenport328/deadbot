@@ -16,7 +16,7 @@ from collections import Counter
 from typing import Any
 
 from deadbot.data import CanonicalStore, _archive_identifier
-from deadbot.experience import EditorialLink, HeroMoment, ListeningHeroBlock, PlayableTrack, SetlistSection
+from deadbot.experience import EditorialLink, HeroMoment, HeroRecord, ListeningHeroBlock, PlayableTrack, SetlistSection
 
 logger = logging.getLogger(__name__)
 
@@ -201,11 +201,33 @@ def _moments(
     return moments
 
 
-def _plain(text: str | None) -> str:
-    """Words for a link label, which shows as plain text: markdown emphasis marks come off."""
+# A record that holds this share of the night's performances is the whole night.
+WHOLE_NIGHT_SHARE = 0.8
 
-    text = re.sub(r"(\*{1,2})(\S(?:.*?\S)?)\1", r"\2", (text or "").strip())
-    return re.sub(r"(?<!\w)(_{1,2})(\S(?:.*?\S)?)\1(?!\w)", r"\2", text)
+
+def _night_record(
+    release: dict[str, Any] | None,
+    performance_ids: list[str],
+    store: CanonicalStore,
+) -> HeroRecord | None:
+    """The night's official record as one line in the player: title, date, how much of the night, Spotify."""
+
+    if not release or not release.get("release_id"):
+        return None
+    on_record = {
+        row.get("performance_id")
+        for row in store.rows_in("official_release_tracks", "release_id", [release["release_id"]])
+        if row.get("performance_id") in set(performance_ids)
+    }
+    night_songs = len(on_record)
+    return HeroRecord(
+        release_id=release["release_id"],
+        title=release.get("title") or "Official release",
+        release_date=release.get("release_date") or None,
+        night_songs=night_songs,
+        whole_night=bool(performance_ids) and night_songs >= WHOLE_NIGHT_SHARE * len(performance_ids),
+        spotify_url=release.get("spotify_album_url") or None,
+    )
 
 
 def _hero_sets(
@@ -244,7 +266,6 @@ def listening_hero(
     start_performance_id: str | None = None,
     link: EditorialLink | None = None,
     moments: dict[str, str] | None = None,
-    release_label: str | None = None,
 ) -> ListeningHeroBlock | None:
     """Hydrate a listening hero for one show or one record.
 
@@ -290,19 +311,12 @@ def listening_hero(
                 None,
             )
             play_url = spotify or stream or None
-        # The night's official release sits beside Play, in the model's words
-        # when it wrote some, so the page never needs a second card for the
-        # same night.
-        if tracks and not common["link"]:
-            spotify = (cover_release or {}).get("spotify_album_url") or ""
-            if spotify:
-                common["link"] = EditorialLink(url=spotify, label=_plain(release_label) or "Official release on Spotify")
-            elif (release_label or "").strip():
-                logger.info("listening_hero: release words for %s, which has no release link; left out", show["show_id"])
+        record = _night_record(cover_release, performance_ids, store)
         hero_moments = _moments(moments or {}, show_performances, tracks, store)
         return ListeningHeroBlock(
             type="listening_hero",
             moments=hero_moments,
+            record=record,
             sets=_hero_sets(show, tracks, {moment.performance_id for moment in hero_moments}, store),
             show_id=show["show_id"],
             release_id=(cover_release or {}).get("release_id") or None,

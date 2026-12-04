@@ -166,6 +166,26 @@ function HeroMomentRow({ moment, queue }: { moment: HeroMoment; queue: PlayerTra
   );
 }
 
+type HeroRecord = NonNullable<ListeningHeroBlock["record"]>;
+
+// The official record the night is on, as one line inside the player: its
+// title, year and how much of the night it holds, and Spotify at the end.
+function HeroRecordLine({ record }: { record: HeroRecord }) {
+  const year = record.release_date?.slice(0, 4);
+  const songs = record.night_songs ?? 0;
+  const share = record.whole_night ? "the whole night" : songs === 1 ? "one song from this night" : songs > 1 ? `${songs} songs from this night` : null;
+  return (
+    <div className="hero-record">
+      <span className="hero-record-label">On record</span>
+      <span className="hero-record-text">
+        <span className="hero-record-title">{record.title}</span>
+        {[year, share].filter(Boolean).map((part) => <span key={part} className="hero-record-meta"> · {part}</span>)}
+      </span>
+      {record.spotify_url && <ListenControl url={record.spotify_url} label="Spotify" className="hero-record-link" />}
+    </div>
+  );
+}
+
 // The page's lead when the answer is best heard. A show is named by its venue
 // and date together: the venue set heavy, the date light beneath it, the
 // place on the small line above. One gold Play starts the queue; at most one
@@ -222,6 +242,7 @@ export function ListeningHero({ block }: { block: ListeningHeroBlock }) {
           {block.link && <ListenControl url={block.link.url} label={block.link.label} className="hero-link" />}
         </div>
       </div>
+      {isShow && block.record && <HeroRecordLine record={block.record} />}
       {(block.moments ?? []).length > 0 && (
         <div className="hero-moments">
           <p className="hero-moments-label">Listen for</p>

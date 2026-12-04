@@ -799,6 +799,22 @@ class HeroMoment(ExperienceModel):
     duration_seconds: int | None = None
 
 
+class HeroRecord(ExperienceModel):
+    """The official record a show player's night is on, as one line inside the player.
+
+    ``night_songs`` is how many of the night's performances the record holds,
+    and ``whole_night`` is true when it holds nearly all of them. Every part
+    is a library fact.
+    """
+
+    release_id: str
+    title: str
+    release_date: str | None = None
+    night_songs: int = Field(default=0, ge=0)
+    whole_night: bool = False
+    spotify_url: str | None = None
+
+
 class ListeningHeroBlock(ExperienceModel):
     """The page's lead when the answer is best heard: a cover, a name and one Play.
 
@@ -834,6 +850,8 @@ class ListeningHeroBlock(ExperienceModel):
     # The night's setlist by set, from the library; each song plays from the
     # same tape as Play, and the moments are highlighted.
     sets: list[SetlistSection] = Field(default_factory=list, max_length=LIST_CEILING)
+    # The official record the night is on, as a line inside the player.
+    record: HeroRecord | None = None
 
 
 class PullQuoteBlock(ModelAuthored):
