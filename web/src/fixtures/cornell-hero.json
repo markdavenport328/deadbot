@@ -1,0 +1,404 @@
+{
+ "type": "listening_hero",
+ "show_id": "gd-1977-05-08",
+ "release_id": "release-cornell-1977-05-08",
+ "venue_name": "Barton Hall, Cornell University",
+ "location": "Ithaca, NY",
+ "show_date": "1977-05-08",
+ "release_title": null,
+ "release_date": null,
+ "line": "Betty Board soundboard · the tape most people mean when they say “Cornell”",
+ "queue": [
+  {
+   "performance_id": "gd-1977-05-08-minglewood-blues-1-1",
+   "title": "Minglewood Blues",
+   "audio_url": "https://archive.org/download/gd1977-05-08.148737.SBD.Betty.Anon.Noel.t-flac2448/gd77-05-08.s1t01.mp3",
+   "duration_seconds": 405,
+   "set_label": "Set 1"
+  },
+  {
+   "performance_id": "gd-1977-05-08-loser-1-2",
+   "title": "Loser",
+   "audio_url": "https://archive.org/download/gd1977-05-08.148737.SBD.Betty.Anon.Noel.t-flac2448/gd77-05-08.s1t02.mp3",
+   "duration_seconds": 529,
+   "set_label": "Set 1"
+  },
+  {
+   "performance_id": "gd-1977-05-08-el-paso-1-3",
+   "title": "El Paso",
+   "audio_url": "https://archive.org/download/gd1977-05-08.148737.SBD.Betty.Anon.Noel.t-flac2448/gd77-05-08.s1t03.mp3",
+   "duration_seconds": 321,
+   "set_label": "Set 1"
+  },
+  {
+   "performance_id": "gd-1977-05-08-they-love-each-other-1-4",
+   "title": "They Love Each Other",
+   "audio_url": "https://archive.org/download/gd1977-05-08.148737.SBD.Betty.Anon.Noel.t-flac2448/gd77-05-08.s1t04.mp3",
+   "duration_seconds": 424,
+   "set_label": "Set 1"
+  },
+  {
+   "performance_id": "gd-1977-05-08-jack-straw-1-5",
+   "title": "Jack Straw",
+   "audio_url": "https://archive.org/download/gd1977-05-08.148737.SBD.Betty.Anon.Noel.t-flac2448/gd77-05-08.s1t06.mp3",
+   "duration_seconds": 485,
+   "set_label": "Set 1"
+  },
+  {
+   "performance_id": "gd-1977-05-08-deal-1-6",
+   "title": "Deal",
+   "audio_url": "https://archive.org/download/gd1977-05-08.148737.SBD.Betty.Anon.Noel.t-flac2448/gd77-05-08.s1t07.mp3",
+   "duration_seconds": 445,
+   "set_label": "Set 1"
+  },
+  {
+   "performance_id": "gd-1977-05-08-lazy-lightning-1-7",
+   "title": "Lazy Lightning",
+   "audio_url": "https://archive.org/download/gd1977-05-08.148737.SBD.Betty.Anon.Noel.t-flac2448/gd77-05-08.s1t08.mp3",
+   "duration_seconds": 209,
+   "set_label": "Set 1"
+  },
+  {
+   "performance_id": "gd-1977-05-08-supplication-1-8",
+   "title": "Supplication",
+   "audio_url": "https://archive.org/download/gd1977-05-08.148737.SBD.Betty.Anon.Noel.t-flac2448/gd77-05-08.s1t09.mp3",
+   "duration_seconds": 325,
+   "set_label": "Set 1"
+  },
+  {
+   "performance_id": "gd-1977-05-08-brown-eyed-women-1-9",
+   "title": "Brown Eyed Women",
+   "audio_url": "https://archive.org/download/gd1977-05-08.148737.SBD.Betty.Anon.Noel.t-flac2448/gd77-05-08.s1t10.mp3",
+   "duration_seconds": 407,
+   "set_label": "Set 1"
+  },
+  {
+   "performance_id": "gd-1977-05-08-mama-tried-1-10",
+   "title": "Mama Tried",
+   "audio_url": "https://archive.org/download/gd1977-05-08.148737.SBD.Betty.Anon.Noel.t-flac2448/gd77-05-08.s1t11.mp3",
+   "duration_seconds": 225,
+   "set_label": "Set 1"
+  },
+  {
+   "performance_id": "gd-1977-05-08-row-jimmy-1-11",
+   "title": "Row Jimmy",
+   "audio_url": "https://archive.org/download/gd1977-05-08.148737.SBD.Betty.Anon.Noel.t-flac2448/gd77-05-08.s1t12.mp3",
+   "duration_seconds": 783,
+   "set_label": "Set 1"
+  },
+  {
+   "performance_id": "gd-1977-05-08-dancin-in-the-streets-1-12",
+   "title": "Dancin' In The Streets",
+   "audio_url": "https://archive.org/download/gd1977-05-08.148737.SBD.Betty.Anon.Noel.t-flac2448/gd77-05-08.s1t13.mp3",
+   "duration_seconds": 959,
+   "set_label": "Set 1"
+  },
+  {
+   "performance_id": "gd-1977-05-08-scarlet-begonias-2-1",
+   "title": "Scarlet Begonias",
+   "audio_url": "https://archive.org/download/gd1977-05-08.148737.SBD.Betty.Anon.Noel.t-flac2448/gd77-05-08.s2t02.mp3",
+   "duration_seconds": 686,
+   "set_label": "Set 2"
+  },
+  {
+   "performance_id": "gd-1977-05-08-fire-on-the-mountain-2-2",
+   "title": "Fire On The Mountain",
+   "audio_url": "https://archive.org/download/gd1977-05-08.148737.SBD.Betty.Anon.Noel.t-flac2448/gd77-05-08.s2t03.mp3",
+   "duration_seconds": 926,
+   "set_label": "Set 2"
+  },
+  {
+   "performance_id": "gd-1977-05-08-estimated-prophet-2-3",
+   "title": "Estimated Prophet",
+   "audio_url": "https://archive.org/download/gd1977-05-08.148737.SBD.Betty.Anon.Noel.t-flac2448/gd77-05-08.s2t04.mp3",
+   "duration_seconds": 525,
+   "set_label": "Set 2"
+  },
+  {
+   "performance_id": "gd-1977-05-08-saint-stephen-2-4",
+   "title": "Saint Stephen",
+   "audio_url": "https://archive.org/download/gd1977-05-08.148737.SBD.Betty.Anon.Noel.t-flac2448/gd77-05-08.s2t06.mp3",
+   "duration_seconds": 284,
+   "set_label": "Set 2"
+  },
+  {
+   "performance_id": "gd-1977-05-08-not-fade-away-2-5",
+   "title": "Not Fade Away",
+   "audio_url": "https://archive.org/download/gd1977-05-08.148737.SBD.Betty.Anon.Noel.t-flac2448/gd77-05-08.s2t07.mp3",
+   "duration_seconds": 983,
+   "set_label": "Set 2"
+  },
+  {
+   "performance_id": "gd-1977-05-08-saint-stephen-2-6",
+   "title": "Saint Stephen",
+   "audio_url": "https://archive.org/download/gd1977-05-08.148737.SBD.Betty.Anon.Noel.t-flac2448/gd77-05-08.s2t08.mp3",
+   "duration_seconds": 114,
+   "set_label": "Set 2"
+  },
+  {
+   "performance_id": "gd-1977-05-08-morning-dew-2-7",
+   "title": "Morning Dew",
+   "audio_url": "https://archive.org/download/gd1977-05-08.148737.SBD.Betty.Anon.Noel.t-flac2448/gd77-05-08.s2t09.mp3",
+   "duration_seconds": 878,
+   "set_label": "Set 2"
+  },
+  {
+   "performance_id": "gd-1977-05-08-one-more-saturday-night-3-1",
+   "title": "One More Saturday Night",
+   "audio_url": "https://archive.org/download/gd1977-05-08.148737.SBD.Betty.Anon.Noel.t-flac2448/gd77-05-08.s2t10.mp3",
+   "duration_seconds": 322,
+   "set_label": "Encore"
+  }
+ ],
+ "play_url": null,
+ "recording_identifier": "gd1977-05-08.148737.SBD.Betty.Anon.Noel.t-flac2448",
+ "recording_details_url": "https://archive.org/details/gd1977-05-08.148737.SBD.Betty.Anon.Noel.t-flac2448",
+ "image_url": "https://coverartarchive.org/release/3e4aecfb-bfcc-49fb-abf6-7afae378c3a0/front-500",
+ "image_alt": "Cover of Cornell 5/8/77, the official release of Barton Hall, Cornell University, May 8, 1977",
+ "link": null,
+ "sets": [
+  {
+   "label": "Set 1",
+   "songs": [
+    {
+     "performance_id": "gd-1977-05-08-minglewood-blues-1-1",
+     "song_id": "song-minglewood-blues",
+     "title": "Minglewood Blues",
+     "position_in_set": "1",
+     "highlighted": false,
+     "listen_url": "https://archive.org/download/gd1977-05-08.148737.SBD.Betty.Anon.Noel.t-flac2448/gd77-05-08.s1t01.mp3",
+     "audio_url": "https://archive.org/download/gd1977-05-08.148737.SBD.Betty.Anon.Noel.t-flac2448/gd77-05-08.s1t01.mp3",
+     "duration_seconds": 405,
+     "segue_into_next": false
+    },
+    {
+     "performance_id": "gd-1977-05-08-loser-1-2",
+     "song_id": "song-loser",
+     "title": "Loser",
+     "position_in_set": "2",
+     "highlighted": false,
+     "listen_url": "https://archive.org/download/gd1977-05-08.148737.SBD.Betty.Anon.Noel.t-flac2448/gd77-05-08.s1t02.mp3",
+     "audio_url": "https://archive.org/download/gd1977-05-08.148737.SBD.Betty.Anon.Noel.t-flac2448/gd77-05-08.s1t02.mp3",
+     "duration_seconds": 529,
+     "segue_into_next": false
+    },
+    {
+     "performance_id": "gd-1977-05-08-el-paso-1-3",
+     "song_id": "song-el-paso",
+     "title": "El Paso",
+     "position_in_set": "3",
+     "highlighted": false,
+     "listen_url": "https://archive.org/download/gd1977-05-08.148737.SBD.Betty.Anon.Noel.t-flac2448/gd77-05-08.s1t03.mp3",
+     "audio_url": "https://archive.org/download/gd1977-05-08.148737.SBD.Betty.Anon.Noel.t-flac2448/gd77-05-08.s1t03.mp3",
+     "duration_seconds": 321,
+     "segue_into_next": false
+    },
+    {
+     "performance_id": "gd-1977-05-08-they-love-each-other-1-4",
+     "song_id": "song-they-love-each-other",
+     "title": "They Love Each Other",
+     "position_in_set": "4",
+     "highlighted": false,
+     "listen_url": "https://archive.org/download/gd1977-05-08.148737.SBD.Betty.Anon.Noel.t-flac2448/gd77-05-08.s1t04.mp3",
+     "audio_url": "https://archive.org/download/gd1977-05-08.148737.SBD.Betty.Anon.Noel.t-flac2448/gd77-05-08.s1t04.mp3",
+     "duration_seconds": 424,
+     "segue_into_next": false
+    },
+    {
+     "performance_id": "gd-1977-05-08-jack-straw-1-5",
+     "song_id": "song-jack-straw",
+     "title": "Jack Straw",
+     "position_in_set": "5",
+     "highlighted": false,
+     "listen_url": "https://archive.org/download/gd1977-05-08.148737.SBD.Betty.Anon.Noel.t-flac2448/gd77-05-08.s1t06.mp3",
+     "audio_url": "https://archive.org/download/gd1977-05-08.148737.SBD.Betty.Anon.Noel.t-flac2448/gd77-05-08.s1t06.mp3",
+     "duration_seconds": 485,
+     "segue_into_next": false
+    },
+    {
+     "performance_id": "gd-1977-05-08-deal-1-6",
+     "song_id": "song-deal",
+     "title": "Deal",
+     "position_in_set": "6",
+     "highlighted": false,
+     "listen_url": "https://archive.org/download/gd1977-05-08.148737.SBD.Betty.Anon.Noel.t-flac2448/gd77-05-08.s1t07.mp3",
+     "audio_url": "https://archive.org/download/gd1977-05-08.148737.SBD.Betty.Anon.Noel.t-flac2448/gd77-05-08.s1t07.mp3",
+     "duration_seconds": 445,
+     "segue_into_next": false
+    },
+    {
+     "performance_id": "gd-1977-05-08-lazy-lightning-1-7",
+     "song_id": "song-lazy-lightning",
+     "title": "Lazy Lightning",
+     "position_in_set": "7",
+     "highlighted": false,
+     "listen_url": "https://archive.org/download/gd1977-05-08.148737.SBD.Betty.Anon.Noel.t-flac2448/gd77-05-08.s1t08.mp3",
+     "audio_url": "https://archive.org/download/gd1977-05-08.148737.SBD.Betty.Anon.Noel.t-flac2448/gd77-05-08.s1t08.mp3",
+     "duration_seconds": 209,
+     "segue_into_next": true
+    },
+    {
+     "performance_id": "gd-1977-05-08-supplication-1-8",
+     "song_id": "song-supplication",
+     "title": "Supplication",
+     "position_in_set": "8",
+     "highlighted": false,
+     "listen_url": "https://archive.org/download/gd1977-05-08.148737.SBD.Betty.Anon.Noel.t-flac2448/gd77-05-08.s1t09.mp3",
+     "audio_url": "https://archive.org/download/gd1977-05-08.148737.SBD.Betty.Anon.Noel.t-flac2448/gd77-05-08.s1t09.mp3",
+     "duration_seconds": 325,
+     "segue_into_next": false
+    },
+    {
+     "performance_id": "gd-1977-05-08-brown-eyed-women-1-9",
+     "song_id": "song-brown-eyed-women",
+     "title": "Brown Eyed Women",
+     "position_in_set": "9",
+     "highlighted": false,
+     "listen_url": "https://archive.org/download/gd1977-05-08.148737.SBD.Betty.Anon.Noel.t-flac2448/gd77-05-08.s1t10.mp3",
+     "audio_url": "https://archive.org/download/gd1977-05-08.148737.SBD.Betty.Anon.Noel.t-flac2448/gd77-05-08.s1t10.mp3",
+     "duration_seconds": 407,
+     "segue_into_next": false
+    },
+    {
+     "performance_id": "gd-1977-05-08-mama-tried-1-10",
+     "song_id": "song-mama-tried",
+     "title": "Mama Tried",
+     "position_in_set": "10",
+     "highlighted": false,
+     "listen_url": "https://archive.org/download/gd1977-05-08.148737.SBD.Betty.Anon.Noel.t-flac2448/gd77-05-08.s1t11.mp3",
+     "audio_url": "https://archive.org/download/gd1977-05-08.148737.SBD.Betty.Anon.Noel.t-flac2448/gd77-05-08.s1t11.mp3",
+     "duration_seconds": 225,
+     "segue_into_next": false
+    },
+    {
+     "performance_id": "gd-1977-05-08-row-jimmy-1-11",
+     "song_id": "song-row-jimmy",
+     "title": "Row Jimmy",
+     "position_in_set": "11",
+     "highlighted": false,
+     "listen_url": "https://archive.org/download/gd1977-05-08.148737.SBD.Betty.Anon.Noel.t-flac2448/gd77-05-08.s1t12.mp3",
+     "audio_url": "https://archive.org/download/gd1977-05-08.148737.SBD.Betty.Anon.Noel.t-flac2448/gd77-05-08.s1t12.mp3",
+     "duration_seconds": 783,
+     "segue_into_next": false
+    },
+    {
+     "performance_id": "gd-1977-05-08-dancin-in-the-streets-1-12",
+     "song_id": "song-dancin-in-the-streets",
+     "title": "Dancin' In The Streets",
+     "position_in_set": "12",
+     "highlighted": false,
+     "listen_url": "https://archive.org/download/gd1977-05-08.148737.SBD.Betty.Anon.Noel.t-flac2448/gd77-05-08.s1t13.mp3",
+     "audio_url": "https://archive.org/download/gd1977-05-08.148737.SBD.Betty.Anon.Noel.t-flac2448/gd77-05-08.s1t13.mp3",
+     "duration_seconds": 959,
+     "segue_into_next": false
+    }
+   ]
+  },
+  {
+   "label": "Set 2",
+   "songs": [
+    {
+     "performance_id": "gd-1977-05-08-scarlet-begonias-2-1",
+     "song_id": "song-scarlet-begonias",
+     "title": "Scarlet Begonias",
+     "position_in_set": "1",
+     "highlighted": true,
+     "listen_url": "https://archive.org/download/gd1977-05-08.148737.SBD.Betty.Anon.Noel.t-flac2448/gd77-05-08.s2t02.mp3",
+     "audio_url": "https://archive.org/download/gd1977-05-08.148737.SBD.Betty.Anon.Noel.t-flac2448/gd77-05-08.s2t02.mp3",
+     "duration_seconds": 686,
+     "segue_into_next": true
+    },
+    {
+     "performance_id": "gd-1977-05-08-fire-on-the-mountain-2-2",
+     "song_id": "song-fire-on-the-mountain",
+     "title": "Fire On The Mountain",
+     "position_in_set": "2",
+     "highlighted": true,
+     "listen_url": "https://archive.org/download/gd1977-05-08.148737.SBD.Betty.Anon.Noel.t-flac2448/gd77-05-08.s2t03.mp3",
+     "audio_url": "https://archive.org/download/gd1977-05-08.148737.SBD.Betty.Anon.Noel.t-flac2448/gd77-05-08.s2t03.mp3",
+     "duration_seconds": 926,
+     "segue_into_next": false
+    },
+    {
+     "performance_id": "gd-1977-05-08-estimated-prophet-2-3",
+     "song_id": "song-estimated-prophet",
+     "title": "Estimated Prophet",
+     "position_in_set": "3",
+     "highlighted": false,
+     "listen_url": "https://archive.org/download/gd1977-05-08.148737.SBD.Betty.Anon.Noel.t-flac2448/gd77-05-08.s2t04.mp3",
+     "audio_url": "https://archive.org/download/gd1977-05-08.148737.SBD.Betty.Anon.Noel.t-flac2448/gd77-05-08.s2t04.mp3",
+     "duration_seconds": 525,
+     "segue_into_next": false
+    },
+    {
+     "performance_id": "gd-1977-05-08-saint-stephen-2-4",
+     "song_id": "song-saint-stephen",
+     "title": "Saint Stephen",
+     "position_in_set": "4",
+     "highlighted": false,
+     "listen_url": "https://archive.org/download/gd1977-05-08.148737.SBD.Betty.Anon.Noel.t-flac2448/gd77-05-08.s2t06.mp3",
+     "audio_url": "https://archive.org/download/gd1977-05-08.148737.SBD.Betty.Anon.Noel.t-flac2448/gd77-05-08.s2t06.mp3",
+     "duration_seconds": 284,
+     "segue_into_next": true
+    },
+    {
+     "performance_id": "gd-1977-05-08-not-fade-away-2-5",
+     "song_id": "song-not-fade-away",
+     "title": "Not Fade Away",
+     "position_in_set": "5",
+     "highlighted": false,
+     "listen_url": "https://archive.org/download/gd1977-05-08.148737.SBD.Betty.Anon.Noel.t-flac2448/gd77-05-08.s2t07.mp3",
+     "audio_url": "https://archive.org/download/gd1977-05-08.148737.SBD.Betty.Anon.Noel.t-flac2448/gd77-05-08.s2t07.mp3",
+     "duration_seconds": 983,
+     "segue_into_next": true
+    },
+    {
+     "performance_id": "gd-1977-05-08-saint-stephen-2-6",
+     "song_id": "song-saint-stephen",
+     "title": "Saint Stephen",
+     "position_in_set": "6",
+     "highlighted": false,
+     "listen_url": "https://archive.org/download/gd1977-05-08.148737.SBD.Betty.Anon.Noel.t-flac2448/gd77-05-08.s2t08.mp3",
+     "audio_url": "https://archive.org/download/gd1977-05-08.148737.SBD.Betty.Anon.Noel.t-flac2448/gd77-05-08.s2t08.mp3",
+     "duration_seconds": 114,
+     "segue_into_next": true
+    },
+    {
+     "performance_id": "gd-1977-05-08-morning-dew-2-7",
+     "song_id": "song-morning-dew",
+     "title": "Morning Dew",
+     "position_in_set": "7",
+     "highlighted": true,
+     "listen_url": "https://archive.org/download/gd1977-05-08.148737.SBD.Betty.Anon.Noel.t-flac2448/gd77-05-08.s2t09.mp3",
+     "audio_url": "https://archive.org/download/gd1977-05-08.148737.SBD.Betty.Anon.Noel.t-flac2448/gd77-05-08.s2t09.mp3",
+     "duration_seconds": 878,
+     "segue_into_next": false
+    }
+   ]
+  },
+  {
+   "label": "Encore",
+   "songs": [
+    {
+     "performance_id": "gd-1977-05-08-one-more-saturday-night-3-1",
+     "song_id": "song-one-more-saturday-night",
+     "title": "One More Saturday Night",
+     "position_in_set": "1",
+     "highlighted": false,
+     "listen_url": "https://archive.org/download/gd1977-05-08.148737.SBD.Betty.Anon.Noel.t-flac2448/gd77-05-08.s2t10.mp3",
+     "audio_url": "https://archive.org/download/gd1977-05-08.148737.SBD.Betty.Anon.Noel.t-flac2448/gd77-05-08.s2t10.mp3",
+     "duration_seconds": 322,
+     "segue_into_next": false
+    }
+   ]
+  }
+ ],
+ "record": {
+  "release_id": "release-cornell-1977-05-08",
+  "title": "Cornell 5/8/77",
+  "release_date": "2017-05-05",
+  "night_songs": 20,
+  "whole_night": true,
+  "spotify_url": "https://open.spotify.com/album/3T9UKU0jMIyrRD0PtKXqPJ"
+ }
+}

@@ -4,10 +4,9 @@
 // in this file is a control that plays in-page (see listen-control.tsx).
 import { type ReactNode, useId, useLayoutEffect, useRef, useState } from "react";
 import type { ExperienceBlock } from "../types";
-import { formatClockTime, type PlayerTrack } from "../player/player";
+import { type PlayerTrack } from "../player/player";
 import { AddToQueue, ListenControl, PlayGlyph, inPagePlay, toTrack, usePlayControl, type InPagePlay, type TrackMeta } from "./listen-control";
 import { showTile } from "./show-tile";
-import { Drawer } from "./components";
 import { SetlistPanel } from "./setlist";
 import { Equalizer } from "../player/icons";
 import warmRosette from "../assets/rosette-warm.svg";
@@ -131,41 +130,6 @@ function splitVenue(venue?: string | null): { name: string | null; rest: string 
   return comma > 0 ? { name: venue.slice(0, comma), rest: venue.slice(comma + 2) } : { name: venue, rest: null };
 }
 
-type HeroMoment = NonNullable<ListeningHeroBlock["moments"]>[number];
-
-// One moment to listen for in the hero's show: its song, a small play that
-// starts the tape at that song, its length and the model's line. A song the
-// tape lacks keeps its line, without a play.
-function HeroMomentRow({ moment, queue }: { moment: HeroMoment; queue: PlayerTrack[] }) {
-  const start = moment.queue_index != null ? queue[moment.queue_index] : undefined;
-  const control = usePlayControl(start ? { start, queue } : null, "start");
-  const label = `Play ${moment.title}`;
-  return (
-    <li className="hero-moment">
-      {start ? (
-        <button
-          type="button"
-          className={`moment-play${control.mine ? " current" : ""}${control.playing ? " playing" : ""}`}
-          data-playable="in-page"
-          aria-label={control.errored ? `Retry: ${label}` : control.playing ? `Pause: ${label}` : label}
-          aria-pressed={control.mine}
-          aria-busy={control.loading}
-          onClick={control.onClick}
-        >
-          {control.playing ? <Equalizer playing /> : <PlayGlyph playing={false} />}
-        </button>
-      ) : (
-        <span className="moment-play-space" aria-hidden="true" />
-      )}
-      <span className="moment-text">
-        <span className="moment-title">{moment.title}</span>
-        {moment.note && <span className="moment-note">{moment.note}</span>}
-      </span>
-      <span className="moment-time">{moment.duration_seconds ? formatClockTime(moment.duration_seconds) : ""}</span>
-    </li>
-  );
-}
-
 type HeroRecord = NonNullable<ListeningHeroBlock["record"]>;
 
 // The official record the night is on, as one line inside the player: its
@@ -188,12 +152,12 @@ function HeroRecordLine({ record }: { record: HeroRecord }) {
 
 // The page's lead when the answer is best heard. A show is named by its venue
 // and date together: the venue set heavy, the date light beneath it, the
-// place on the small line above. One gold Play starts the queue; at most one
-// quiet link sits beside it. Under Play, the moments to listen for in the
-// show, each starting the tape at its song, and a closed Setlist tab with the
-// whole night, every row on the same tape as Play. Its picture is the real cover when the response
-// has one, and otherwise the show's tile; a cover that fails to load gives
-// way to the tile.
+// place on the small line above. One gold Play starts the whole night from its
+// first song; at most one quiet link sits beside it. Beneath, the night's
+// whole setlist, open, with a play for each set and every song on the same
+// tape as Play, and the songs the model pointed to starred. Its picture is the
+// real cover when the response has one, and otherwise the show's tile; a cover
+// that fails to load gives way to the tile.
 export function ListeningHero({ block }: { block: ListeningHeroBlock }) {
   const [failed, setFailed] = useState<string[]>([]);
   const isShow = Boolean(block.show_id);
@@ -211,9 +175,10 @@ export function ListeningHero({ block }: { block: ListeningHeroBlock }) {
     thumbnailUrl: cover
   };
   const queue = (block.queue ?? []).map((track) => toTrack(track, meta));
-  const start = queue[Math.min(block.start_index ?? 0, Math.max(queue.length - 1, 0))];
-  const play = start ? { start, queue } : null;
-  const label = block.play_label?.trim() || `Play ${name}`;
+  const play = queue.length > 0 ? { start: queue[0], queue } : null;
+  const label = isShow ? "Play show" : `Play ${name}`;
+  // The night's record line already carries its Spotify link.
+  const link = block.link && block.link.url !== block.record?.spotify_url ? block.link : null;
   const heard = [name, date].filter(Boolean).join(", ");
 
   return (
@@ -233,35 +198,19 @@ export function ListeningHero({ block }: { block: ListeningHeroBlock }) {
         <div className="hero-actions">
           {play ? (
             <>
-              <CardPlayButton play={play} label={label} tracks={queue.slice(queue.indexOf(play.start))} large scope="queue" />
+              <CardPlayButton play={play} label={label} tracks={queue} large scope="queue" />
               <span className="hero-play-label" aria-hidden="true">{label}</span>
             </>
           ) : block.play_url ? (
             <ListenControl url={block.play_url} label={label} className="hero-link" />
           ) : null}
-          {block.link && <ListenControl url={block.link.url} label={block.link.label} className="hero-link" />}
+          {link && <ListenControl url={link.url} label={link.label} className="hero-link" />}
         </div>
       </div>
       {isShow && block.record && <HeroRecordLine record={block.record} />}
-      {(block.moments ?? []).length > 0 && (
-        <div className="hero-moments">
-          <p className="hero-moments-label">Listen for</p>
-          <ol>
-            {(block.moments ?? []).map((moment) => <HeroMomentRow key={moment.performance_id} moment={moment} queue={queue} />)}
-          </ol>
-        </div>
-      )}
       {isShow && (block.sets ?? []).length > 0 && (
-        <div className="hero-drawer">
-          <Drawer
-            initialOpen={null}
-            tabs={[{
-              id: "setlist",
-              label: "Setlist",
-              count: (block.sets ?? []).reduce((total, set) => total + set.songs.length, 0),
-              content: <SetlistPanel sets={block.sets ?? []} showMeta={meta} />
-            }]}
-          />
+        <div className="hero-setlist">
+          <SetlistPanel sets={block.sets ?? []} showMeta={meta} />
         </div>
       )}
     </section>

@@ -3,14 +3,14 @@
 // card. The album card for the night's own record goes: the player's record
 // line already carries its title, year, share of the night and Spotify. A
 // show card for the same night lends its note to the player's line, and a
-// list of songs from that night joins the player's moments with their notes.
+// list of songs from that night stars those songs in the player's setlist,
+// its notes joining the player's line as one sentence per song.
 // Draft and finished pages both pass through here, so what streamed is what
 // the visitor keeps.
 import type { ExperienceBlock } from "../types";
 import type { RenderGroup } from "../core/page-draft";
 
 type Hero = Extract<ExperienceBlock, { type: "listening_hero" }>;
-type Moment = NonNullable<Hero["moments"]>[number];
 
 function isNightPlayer(block: ExperienceBlock): block is Hero {
   return block.type === "listening_hero" && Boolean(block.show_id);
@@ -20,7 +20,7 @@ export function foldIntoNights(groups: RenderGroup[]): RenderGroup[] {
   const heroes = groups.flatMap((group) => group.blocks.filter(isNightPlayer));
   if (heroes.length === 0) return groups;
   // The folded version of each player, filled as the page is read.
-  const folded = new Map<Hero, Hero>(heroes.map((hero) => [hero, { ...hero, moments: [...(hero.moments ?? [])] }]));
+  const folded = new Map<Hero, Hero>(heroes.map((hero) => [hero, { ...hero }]));
   const byRelease = new Map<string, Hero>();
   const byShow = new Map<string, Hero>();
   for (const hero of heroes) {
@@ -43,21 +43,16 @@ export function foldIntoNights(groups: RenderGroup[]): RenderGroup[] {
       const hero = shows.size === 1 ? byShow.get(block.rows[0].show_id) : undefined;
       if (!hero) return false;
       const target = folded.get(hero)!;
-      const moments = target.moments ?? [];
-      const queue = hero.queue ?? [];
-      for (const row of block.rows) {
-        if (moments.some((moment) => moment.performance_id === row.performance_id)) continue;
-        const index = queue.findIndex((track) => track.performance_id === row.performance_id);
-        const moment: Moment = {
-          performance_id: row.performance_id,
-          title: row.song_title ?? block.song.title,
-          note: row.note ?? null,
-          queue_index: index >= 0 ? index : null,
-          duration_seconds: row.track?.duration_seconds ?? row.length_seconds ?? null
-        };
-        moments.push(moment);
-      }
-      target.moments = moments;
+      const starred = new Set(block.rows.map((row) => row.performance_id));
+      target.sets = (target.sets ?? []).map((set) => ({
+        ...set,
+        songs: set.songs.map((song) => (starred.has(song.performance_id) ? { ...song, highlighted: true } : song))
+      }));
+      const words = block.rows
+        .filter((row) => row.note?.trim())
+        .map((row) => `${row.song_title ?? block.song.title}: ${row.note!.trim().replace(/([^.!?])$/, "$1.")}`)
+        .join(" ");
+      if (words) target.line = target.line?.trim() ? `${target.line.trim()} ${words}` : words;
       return true;
     }
     return false;

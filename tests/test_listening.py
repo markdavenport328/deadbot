@@ -30,7 +30,7 @@ def _hero_plan(**hero):
     )
 
 
-def test_listening_hero_hydrates_a_show_with_its_release_cover_and_the_queue_from_the_named_set():
+def test_listening_hero_hydrates_a_show_with_its_release_cover_and_the_whole_night_queue():
     store = CanonicalStore()
     payload = store.show_context(store.resolve_show("1977-05-08"))
     grounded = finish.grounded_context([payload])
@@ -38,8 +38,6 @@ def test_listening_hero_hydrates_a_show_with_its_release_cover_and_the_queue_fro
     plan = _hero_plan(
         show_id=CORNELL,
         line="Betty Board soundboard",
-        play_label="Play the second set",
-        start_set="set 2",
         link={"url": CORNELL_SPOTIFY, "label": "Official 2017 release on Spotify"},
     )
     blocks, _ = finish.resolve_items(plan.groups[0].items, grounded, [payload], store)
@@ -51,12 +49,11 @@ def test_listening_hero_hydrates_a_show_with_its_release_cover_and_the_queue_fro
     assert hero.release_id == "release-cornell-1977-05-08"
     assert hero.image_url == "https://coverartarchive.org/release/3e4aecfb-bfcc-49fb-abf6-7afae378c3a0/front-500"
     assert hero.image_alt and "Cornell 5/8/77" in hero.image_alt and "May 8, 1977" in hero.image_alt
-    # The queue is one tape in show order, starting where the model said.
+    # The queue is one tape in show order; Play starts it from the top.
     assert hero.recording_identifier == CORNELL_TAPE
     assert all(CORNELL_TAPE in track.audio_url for track in hero.queue)
-    assert hero.queue[hero.start_index].title == "Scarlet Begonias" and hero.queue[hero.start_index].set_label == "Set 2"
     assert hero.queue[0].set_label == "Set 1"
-    assert hero.play_label == "Play the second set" and hero.line == "Betty Board soundboard"
+    assert hero.line == "Betty Board soundboard"
     assert hero.link and hero.link.url == CORNELL_SPOTIFY
     assert hero.play_url is None, "a playable queue plays in-page"
     # An item of a type the page no longer has keeps its words as prose, without the ungrounded link.
@@ -77,7 +74,7 @@ def test_listening_hero_drops_an_ungrounded_link_and_an_ungrounded_show():
     assert blocks == []
 
 
-def test_a_show_player_carries_its_moments_in_order_each_starting_the_tape_at_its_song():
+def test_a_show_player_stars_the_songs_the_model_names_in_its_whole_setlist():
     store = CanonicalStore()
     payload = store.show_context(store.resolve_show("1977-05-08"))
     grounded = finish.grounded_context([payload])
@@ -86,8 +83,8 @@ def test_a_show_player_carries_its_moments_in_order_each_starting_the_tape_at_it
     fire, scarlet = by_title["Fire On The Mountain"], by_title["Scarlet Begonias"]
     other_show = next(row["performance_id"] for row in store.filtered_rows("performances", show_id="gd-1977-05-09"))
     page = {"answer": "Cornell earns it.", "sections": [{"items": [{
-        "type": "show", "show_id": CORNELL, "play": "Set 2", "note": "The second set never lets go.",
-        "moments": {fire.performance_id: "Garcia's long climb out of the last verse.", scarlet.performance_id: "The hand-off into Fire.", other_show: "Not this night."},
+        "type": "show", "show_id": CORNELL, "player": True, "note": "The second set never lets go.",
+        "stars": [fire.performance_id, scarlet.performance_id, other_show],
     }]}]}
     plan = finish.FinishPlan.model_validate(page)
     blocks, _ = finish.resolve_items(plan.groups[0].items, grounded, [payload], store)
@@ -97,12 +94,8 @@ def test_a_show_player_carries_its_moments_in_order_each_starting_the_tape_at_it
     record = hero.record
     assert record and record.release_id == "release-cornell-1977-05-08" and record.title == "Cornell 5/8/77"
     assert record.release_date == "2017-05-05" and record.whole_night and record.spotify_url == CORNELL_SPOTIFY
-    # The model's order, each song named from the library and placed in the queue; a song from another night is left out.
-    assert [moment.title for moment in hero.moments] == ["Fire On The Mountain", "Scarlet Begonias"]
-    assert hero.queue[hero.moments[0].queue_index].performance_id == fire.performance_id
-    assert hero.moments[0].note == "Garcia's long climb out of the last verse."
-    assert hero.moments[0].duration_seconds == fire.duration_seconds
-    # The night's whole setlist rides along, from the library, on the player's own tape, with the moments marked.
+    # The night's whole setlist rides along, from the library, on the player's own tape, with the named songs
+    # starred; a song from another night is left out.
     assert [section.label for section in hero.sets] == ["Set 1", "Set 2", "Encore"]
     songs = [song for section in hero.sets for song in section.songs]
     assert {song.performance_id for song in songs if song.highlighted} == {fire.performance_id, scarlet.performance_id}
@@ -111,11 +104,22 @@ def test_a_show_player_carries_its_moments_in_order_each_starting_the_tape_at_it
     assert next(song for song in songs if song.performance_id == scarlet.performance_id).segue_into_next
 
 
+def test_an_older_plan_still_makes_the_player_and_its_moments_become_stars():
+    store = CanonicalStore()
+    payload = store.show_context(store.resolve_show("1977-05-08"))
+    grounded = finish.grounded_context([payload])
+    fire = next(track for track in listening.playable_show_tracks(CORNELL, store)[0] if track.title == "Fire On The Mountain")
+    page = {"answer": "Cornell.", "sections": [{"items": [{"type": "show", "show_id": CORNELL, "play": "Set 2", "moments": {fire.performance_id: "The climb."}}]}]}
+    blocks, _ = finish.resolve_items(finish.FinishPlan.model_validate(page).groups[0].items, grounded, [payload], store)
+    assert blocks[0].type == "listening_hero"
+    assert [song.performance_id for section in blocks[0].sets for song in section.songs if song.highlighted] == [fire.performance_id]
+
+
 def test_listening_hero_for_a_record_shows_its_cover_and_plays_it_on_spotify():
     store = CanonicalStore()
     release = store.resolve_release("release-cornell-1977-05-08")
     payload = {"release": release}
-    plan = _hero_plan(release_id="release-cornell-1977-05-08", play_label="Play the record")
+    plan = _hero_plan(release_id="release-cornell-1977-05-08")
     blocks, _ = finish.resolve_items(plan.groups[0].items[:1], finish.grounded_context([payload]), [payload], store)
     hero = blocks[0]
     assert hero.show_id is None and hero.release_title == "Cornell 5/8/77" and hero.release_date == "2017-05-05"
@@ -146,7 +150,7 @@ def test_the_streamer_and_the_plan_read_the_same_hero_and_keep_a_retired_items_w
             {
                 "presentation": "collection",
                 "items": [
-                    {"type": "listening_hero", "show_id": CORNELL, "play_label": "Play the second set", "start_set": "Set 2"},
+                    {"type": "listening_hero", "show_id": CORNELL},
                     {"type": "pull_quote", "text": "The second set never lets go."},
                 ],
             }

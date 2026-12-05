@@ -19,6 +19,7 @@ import gridGuestsJson from "./fixtures/grid-guests.json";
 // Built from the real library by scripts/export_song_timeline_fixture.py; its stops stand in for the model's.
 import songTimelineJson from "./fixtures/song-timeline-terrapin.json";
 import songTimelineEyesJson from "./fixtures/song-timeline-eyes.json";
+import cornellHeroJson from "./fixtures/cornell-hero.json";
 
 type FixtureAudio = { url: string; durationSeconds?: number; segueIntoNext?: boolean };
 type FixtureSong = readonly [id: string, title: string, url: string | null, highlighted?: boolean, audio?: FixtureAudio];
@@ -212,37 +213,9 @@ const evolution: ExperienceResponse = fixture(
 const cornellIdentifier = "gd1977-05-08.148737.SBD.Betty.Anon.Noel.t-flac2448";
 const cornellDownload = `https://archive.org/download/${cornellIdentifier}`;
 
-const cornellSecondSet: [string, string, string, number][] = [
-  ["gd-1977-05-08-scarlet-begonias-2-1", "Scarlet Begonias", "gd77-05-08.s2t02.mp3", 686],
-  ["gd-1977-05-08-fire-on-the-mountain-2-2", "Fire on the Mountain", "gd77-05-08.s2t03.mp3", 926],
-  ["gd-1977-05-08-estimated-prophet-2-3", "Estimated Prophet", "gd77-05-08.s2t04.mp3", 525],
-  ["gd-1977-05-08-st-stephen-2-4", "St. Stephen", "gd77-05-08.s2t06.mp3", 284],
-  ["gd-1977-05-08-not-fade-away-2-5", "Not Fade Away", "gd77-05-08.s2t07.mp3", 983],
-  ["gd-1977-05-08-st-stephen-2-6", "St. Stephen", "gd77-05-08.s2t08.mp3", 114]
-];
-
-const cornellHero: ExperienceBlock = {
-  type: "listening_hero",
-  show_id: "gd-1977-05-08",
-  release_id: "release-cornell-1977-05-08",
-  venue_name: "Barton Hall, Cornell University",
-  location: "Ithaca, NY",
-  show_date: "1977-05-08",
-  release_title: null,
-  release_date: null,
-  line: "Betty Board soundboard · the tape most people mean when they say “Cornell”",
-  play_label: "Play the second set",
-  queue: cornellSecondSet.map(([performance_id, title, file, duration_seconds]) => ({
-    performance_id, title, audio_url: `${cornellDownload}/${file}`, duration_seconds, set_label: "Set 2"
-  })),
-  start_index: 0,
-  play_url: null,
-  recording_identifier: cornellIdentifier,
-  recording_details_url: `https://archive.org/details/${cornellIdentifier}`,
-  image_url: "https://coverartarchive.org/release/3e4aecfb-bfcc-49fb-abf6-7afae378c3a0/front-500",
-  image_alt: "Cover of Cornell 5/8/77, the official release of Barton Hall, Cornell University, May 8, 1977",
-  link: { url: "https://open.spotify.com/album/3T9UKU0jMIyrRD0PtKXqPJ", label: "Official 2017 release on Spotify" }
-};
+// Built from the real library: the whole night on the Betty Board tape, with
+// Scarlet, Fire and Morning Dew starred.
+const cornellHero = cornellHeroJson as unknown as ExperienceBlock;
 
 const cornellArgument: ExperienceBlock[] = [
     { type: "editorial", presentation: "narrative", eyebrow: "The argument", title: "What people mean by “best”", paragraphs: ["The case is not that every song is the era’s longest or strangest. It is that **Scarlet > Fire**, the second-set transitions, and the playing’s collective confidence make a persuasive complete-night experience."], items: [] },

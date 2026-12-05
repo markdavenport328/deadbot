@@ -6,7 +6,7 @@ import { type PlayerTrack } from "../../player/player";
 import { ClampText, ListenLinks, splitListen, toTrack } from "../listening";
 import { formatShowDateLong } from "../../core/format";
 import { renderInline } from "../inline";
-import { type ShowMeta, toPlayerTrack, CardHead, ListenFor, IdRow, Meta, PlainList, PeopleList, GoDeeper } from "../parts";
+import { type ShowMeta, toPlayerTrack, CardHead, IdRow, Meta, PlainList, PeopleList, GoDeeper } from "../parts";
 import { SetlistPanel } from "../setlist";
 import { UnitFrame, CriteriaTable } from "./shared";
 
@@ -26,7 +26,6 @@ export function ShowUnit({
   const shows = (facet: ShowUnitBlock["visible_facets"][number]) => unit.visible_facets.includes(facet);
   const openFacets = unit.emphasis === "primary" && soleUnit;
   const dateLong = formatShowDateLong(unit.show_date);
-  const highlights = unit.sets.flatMap((set) => set.songs.filter((song) => song.highlighted));
   const totalSongs = unit.sets.reduce((count, set) => count + set.songs.length, 0);
   const showMeta: ShowMeta = {
     showDate: unit.show_date,
@@ -104,14 +103,16 @@ export function ShowUnit({
   const modelHeadline = unit.title?.trim() || "";
   const identityName = unit.venue_name || dateLong;
   const listen = splitListen(shows("listen") ? unit.listen : [], playableQueue);
-  // A show with tape in the library plays it in our player: the card's main
-  // listen control plays the queue, and any outside links (a Relisten page)
-  // stay below as quiet links.
-  const primary = listen.primary
-    ? { play: listen.primary.play, label: listen.primary.action.label }
-    : playableQueue.length > 0
-      ? { play: { start: playableQueue[0], queue: playableQueue }, label: `Play ${identityName}` }
+  // A show with tape in the library plays it in our player: one Play for the
+  // whole show, a play for each set in the setlist, and only links that leave
+  // the site (a release on Spotify, a video) stay below as quiet links. A
+  // show without tape plays its first in-page listen action instead.
+  const primary = playableQueue.length > 0
+    ? { play: { start: playableQueue[0], queue: playableQueue }, label: "Play show" }
+    : listen.primary
+      ? { play: listen.primary.play, label: listen.primary.action.label }
       : null;
+  const outside = listen.restActions.map((action, index) => ({ action, play: listen.restPlays[index] })).filter((entry) => playableQueue.length === 0 || entry.play === null);
   const wantsSetlistOpen = unit.setlist_disclosure === "expanded" || openFacets || inRow;
   const initialOpen = wantsSetlistOpen && tabs.some((tab) => tab.id === "setlist") ? "setlist" : null;
 
@@ -144,10 +145,7 @@ export function ShowUnit({
       )}
       {unit.note && !inRow && <ClampText className="unit-note">{renderInline(unit.note)}</ClampText>}
       <CriteriaTable criteria={criteria} judgments={unit.judgments} />
-      <ListenLinks actions={listen.restActions} plays={listen.restPlays} />
-      {highlights.length > 0 && (
-        <ListenFor items={highlights.map((song) => ({ key: song.performance_id, title: song.title, url: song.listen_url, track: toPlayerTrack(song, showMeta) }))} queue={playableQueue} />
-      )}
+      <ListenLinks actions={outside.map((entry) => entry.action)} plays={outside.map((entry) => entry.play)} />
       {shows("setlist") && unit.setlist_disclosure !== "hidden" && unit.sets.length === 0 && unit.setlist_note && (
         <p className="coverage-note">{unit.setlist_note}</p>
       )}

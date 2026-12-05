@@ -14,9 +14,7 @@ const hero = {
   venue_name: "West Gym, Harpur College",
   show_date: "1970-05-02",
   queue: [track("dew", "Morning Dew"), track("viola", "Viola Lee Blues")],
-  start_index: 0,
-  moments: [{ performance_id: "dew", title: "Morning Dew", note: "Opens the last set.", queue_index: 0, duration_seconds: 771 }],
-  sets: [],
+  sets: [{ label: "Set 3", songs: [{ performance_id: "dew", title: "Morning Dew", highlighted: false }, { performance_id: "viola", title: "Viola Lee Blues", highlighted: false }] }],
   line: null,
   record: { release_id: RELEASE, title: "Dick’s Picks, Volume 8", release_date: "1997-06-14", night_songs: 23, whole_night: true, spotify_url: null }
 } as unknown as ExperienceBlock;
@@ -51,12 +49,9 @@ describe("one card per night", () => {
     expect(groups.map((entry) => entry.title)).toEqual(["Hear the night"]);
     const player = groups[0].blocks[0] as Extract<ExperienceBlock, { type: "listening_hero" }>;
     expect(groups[0].blocks).toHaveLength(1);
-    // The show card's words become the player's line; the list's new song joins the moments, on the player's tape.
-    expect(player.line).toBe("For the night’s other big arc, open the third set.");
-    expect(player.moments?.map((moment) => [moment.title, moment.note, moment.queue_index])).toEqual([
-      ["Morning Dew", "Opens the last set.", 0],
-      ["Viola Lee Blues", "A 17-minute charge.", 1]
-    ]);
+    // The list's songs are starred in the setlist and its notes join the line; the show card's words follow.
+    expect(player.sets?.[0].songs.map((song) => song.highlighted)).toEqual([true, true]);
+    expect(player.line).toBe("Morning Dew: Searching. Viola Lee Blues: A 17-minute charge. For the night’s other big arc, open the third set.");
   });
 
   it("leaves cards about other nights and other records, and keeps a section's words", () => {
