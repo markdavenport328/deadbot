@@ -791,25 +791,6 @@ export interface components {
             detail?: components["schemas"]["ValidationError"][];
         };
         /**
-         * HeroMoment
-         * @description A song in the hero's show worth listening for, with the model's line on it.
-         *
-         *     ``queue_index`` is where the song sits in the hero's queue, so its row
-         *     starts playback there; it is ``None`` when the tape lacks the song.
-         */
-        HeroMoment: {
-            /** Duration Seconds */
-            duration_seconds?: number | null;
-            /** Note */
-            note?: string | null;
-            /** Performance Id */
-            performance_id: string;
-            /** Queue Index */
-            queue_index?: number | null;
-            /** Title */
-            title: string;
-        };
-        /**
          * HeroRecord
          * @description The official record a show player's night is on, as one line inside the player.
          *
@@ -858,9 +839,10 @@ export interface components {
          * ListeningHeroBlock
          * @description The page's lead when the answer is best heard: a cover, a name and one Play.
          *
-         *     The model chooses the show or record, writes the line and the Play words,
-         *     and says where playback starts; the server hydrates identity, the image,
-         *     and the playable queue from the server.
+         *     The model chooses the show or record, writes the line and names the songs
+         *     to star; the server hydrates identity, the image, the playable queue and
+         *     the setlist. Play starts the whole night from its first song, and each set
+         *     has its own play above it in the setlist.
          */
         ListeningHeroBlock: {
             /** Image Alt */
@@ -872,10 +854,6 @@ export interface components {
             link?: components["schemas"]["EditorialLink"] | null;
             /** Location */
             location?: string | null;
-            /** Moments */
-            moments?: components["schemas"]["HeroMoment"][];
-            /** Play Label */
-            play_label?: string | null;
             /** Play Url */
             play_url?: string | null;
             /** Queue */
@@ -897,11 +875,6 @@ export interface components {
             show_date?: string | null;
             /** Show Id */
             show_id?: string | null;
-            /**
-             * Start Index
-             * @default 0
-             */
-            start_index: number;
             /**
              * @description discriminator enum property added by openapi-typescript
              * @enum {string}

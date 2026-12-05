@@ -16,7 +16,7 @@ from collections import Counter
 from typing import Any
 
 from deadbot.data import CanonicalStore, _archive_identifier
-from deadbot.experience import EditorialLink, HeroMoment, HeroRecord, ListeningHeroBlock, PlayableTrack, SetlistSection
+from deadbot.experience import EditorialLink, HeroRecord, ListeningHeroBlock, PlayableTrack, SetlistSection
 
 logger = logging.getLogger(__name__)
 
@@ -140,67 +140,6 @@ def _show_release(show_id: str, store: CanonicalStore, performance_ids: list[str
     return min(releases, key=lambda row: (-counts[row["release_id"]], sizes[row["release_id"]], row["release_id"]))
 
 
-def _start_index(
-    tracks: list[PlayableTrack],
-    start_set: str | None,
-    start_performance_id: str | None,
-    set_numbers: dict[str, str] | None = None,
-) -> int:
-    if start_performance_id:
-        for index, track in enumerate(tracks):
-            if track.performance_id == start_performance_id:
-                return index
-    wanted = (start_set or "").strip().casefold()
-    if wanted:
-        for index, track in enumerate(tracks):
-            if (track.set_label or "").strip().casefold() == wanted:
-                return index
-        # "Set 3" for the set the setlist now labels "Encore": the number still finds it.
-        number = re.fullmatch(r"(?:set\s*)?(\d+)", wanted)
-        if number and set_numbers:
-            for index, track in enumerate(tracks):
-                if set_numbers.get(track.performance_id) == number.group(1):
-                    return index
-    return 0
-
-
-def _moments(
-    notes: dict[str, str],
-    show_performances: list[dict[str, Any]],
-    tracks: list[PlayableTrack],
-    store: CanonicalStore,
-) -> list[HeroMoment]:
-    """The model's moments in its order, each named by its song and placed in the queue.
-
-    A moment that is not a performance in this show cannot be played from
-    this player; it is left out and logged.
-    """
-
-    in_show = {row["performance_id"]: row for row in show_performances}
-    queue_index = {track.performance_id: index for index, track in enumerate(tracks)}
-    moments: list[HeroMoment] = []
-    for performance_id, note in notes.items():
-        row = in_show.get(performance_id)
-        if not row:
-            logger.info("listening_hero: moment %s is not in this show; left out", performance_id)
-            continue
-        song = store.one("songs", row.get("song_id", "")) if row.get("song_id") else None
-        title = (song or {}).get("title")
-        if not title:
-            continue
-        index = queue_index.get(performance_id)
-        moments.append(
-            HeroMoment(
-                performance_id=performance_id,
-                title=title,
-                note=(note or "").strip() or None,
-                queue_index=index,
-                duration_seconds=tracks[index].duration_seconds if index is not None else None,
-            )
-        )
-    return moments
-
-
 # A record that holds this share of the night's performances is the whole night.
 WHOLE_NIGHT_SHARE = 0.8
 
@@ -261,18 +200,15 @@ def listening_hero(
     show_id: str | None,
     release_id: str | None,
     line: str | None = None,
-    play_label: str | None = None,
-    start_set: str | None = None,
-    start_performance_id: str | None = None,
     link: EditorialLink | None = None,
-    moments: dict[str, str] | None = None,
+    starred: list[str] | None = None,
 ) -> ListeningHeroBlock | None:
     """Hydrate a listening hero for one show or one record.
 
-    A show hero plays the show's tape in-page from the set or song the model
-    named, and shows the cover of the official release most devoted to the
-    show, else the tape's own image. A record hero shows its cover and plays
-    it where the library links it.
+    A show hero plays the show's tape in-page from its first song, carries the
+    whole setlist with the model's songs starred, and shows the cover of the
+    official release most devoted to the show, else the tape's own image. A
+    record hero shows its cover and plays it where the library links it.
     """
 
     show = store.one("shows", show_id) if show_id else None
@@ -282,7 +218,6 @@ def listening_hero(
 
     common = {
         "line": (line or "").strip() or None,
-        "play_label": (play_label or "").strip() or None,
         "link": link,
     }
     if show:
@@ -292,7 +227,6 @@ def listening_hero(
         tracks, identifier = playable_show_tracks(show["show_id"], store)
         show_performances = [row for row in store.filtered_rows("performances", show_id=show["show_id"]) if row.get("performance_id")]
         performance_ids = [row["performance_id"] for row in show_performances]
-        set_numbers = {row["performance_id"]: str(row.get("set_number") or "") for row in show_performances}
         cover_release = release if cover_art_url(release) else _show_release(show["show_id"], store, performance_ids)
         image_url = cover_art_url(cover_release) or archive_thumbnail(identifier)
         date = show.get("show_date") or ""
@@ -312,19 +246,18 @@ def listening_hero(
             )
             play_url = spotify or stream or None
         record = _night_record(cover_release, performance_ids, store)
-        hero_moments = _moments(moments or {}, show_performances, tracks, store)
+        # A starred song from another night has no row here; it is left out.
+        stars = set(starred or []) & set(performance_ids)
         return ListeningHeroBlock(
             type="listening_hero",
-            moments=hero_moments,
             record=record,
-            sets=_hero_sets(show, tracks, {moment.performance_id for moment in hero_moments}, store),
+            sets=_hero_sets(show, tracks, stars, store),
             show_id=show["show_id"],
             release_id=(cover_release or {}).get("release_id") or None,
             venue_name=venue_name,
             location=location,
             show_date=date or None,
             queue=tracks,
-            start_index=_start_index(tracks, start_set, start_performance_id, set_numbers),
             play_url=play_url,
             recording_identifier=identifier,
             recording_details_url=archive_details(identifier),

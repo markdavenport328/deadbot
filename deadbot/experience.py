@@ -785,20 +785,6 @@ class EditorialLink(ModelAuthored):
     label: str
 
 
-class HeroMoment(ExperienceModel):
-    """A song in the hero's show worth listening for, with the model's line on it.
-
-    ``queue_index`` is where the song sits in the hero's queue, so its row
-    starts playback there; it is ``None`` when the tape lacks the song.
-    """
-
-    performance_id: str
-    title: str
-    note: str | None = None
-    queue_index: int | None = Field(default=None, ge=0)
-    duration_seconds: int | None = None
-
-
 class HeroRecord(ExperienceModel):
     """The official record a show player's night is on, as one line inside the player.
 
@@ -818,9 +804,10 @@ class HeroRecord(ExperienceModel):
 class ListeningHeroBlock(ExperienceModel):
     """The page's lead when the answer is best heard: a cover, a name and one Play.
 
-    The model chooses the show or record, writes the line and the Play words,
-    and says where playback starts; the server hydrates identity, the image,
-    and the playable queue from the server.
+    The model chooses the show or record, writes the line and names the songs
+    to star; the server hydrates identity, the image, the playable queue and
+    the setlist. Play starts the whole night from its first song, and each set
+    has its own play above it in the setlist.
     """
 
     type: Literal["listening_hero"]
@@ -833,10 +820,8 @@ class ListeningHeroBlock(ExperienceModel):
     release_title: str | None = None
     release_date: str | None = None
     line: str | None = None
-    play_label: str | None = None
-    # The in-page queue, in listening order, and where playback starts in it.
+    # The in-page queue, in listening order; Play starts at its first track.
     queue: list[PlayableTrack] = Field(default_factory=list, max_length=LIST_CEILING)
-    start_index: int = Field(default=0, ge=0)
     # Where Play goes when nothing is playable in-page: the official release
     # or the show's stream.
     play_url: str | None = None
@@ -845,10 +830,8 @@ class ListeningHeroBlock(ExperienceModel):
     image_url: str | None = None
     image_alt: str | None = None
     link: EditorialLink | None = None
-    # The moments to listen for in this show, in the model's order.
-    moments: list[HeroMoment] = Field(default_factory=list, max_length=LIST_CEILING)
     # The night's setlist by set, from the library; each song plays from the
-    # same tape as Play, and the moments are highlighted.
+    # same tape as Play, and the songs the model named are starred.
     sets: list[SetlistSection] = Field(default_factory=list, max_length=LIST_CEILING)
     # The official record the night is on, as a line inside the player.
     record: HeroRecord | None = None

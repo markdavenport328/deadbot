@@ -76,16 +76,13 @@ class ShowItem(_Item):
     show_id: str
     note: str | None = None
     open: bool = Field(default=True, description=_OPEN)
-    play: str | None = Field(
-        default=None,
-        description="Start the player here and make it the page's opening player: a set label such as 'Set 2', or a performance_id.",
+    player: bool = Field(
+        default=False,
+        description="True makes this show the page's big player: cover, venue, date, one Play for the whole night, and its setlist open beneath with a Play for each set.",
     )
-    moments: dict[str, str] | None = Field(
+    stars: list[str] | None = Field(
         default=None,
-        description=(
-            "Songs in this show to listen for, keyed by performance_id, in the order to hear them, each with your line on "
-            "what to hear in it. With play, they sit under the Play button and each one starts the tape at that song."
-        ),
+        description="The songs your words tell the visitor to listen for, as performance_ids from this show; each is starred in the setlist.",
     )
 
 
@@ -228,15 +225,12 @@ def _string_map(value: Any) -> dict[str, str]:
     return {k: v for k, v in value.items() if isinstance(k, str) and isinstance(v, str) and v.strip()} if isinstance(value, dict) else {}
 
 
-def _set_label(play: str) -> str:
-    """'2', 'set 2' or 'Set 2' as the setlist labels it."""
+def _performance_ids(value: Any) -> list[str]:
+    """Starred songs as a list of performance_ids; an older plan's moments map gives its keys."""
 
-    words = play.strip()
-    if words.isdigit():
-        return f"Set {words}"
-    if words.lower().startswith("set "):
-        return "Set " + words[4:].strip()
-    return words
+    if isinstance(value, dict):
+        return [key for key in value if isinstance(key, str) and key.strip()]
+    return _strings(value)
 
 
 def _closed(item: dict[str, Any]) -> bool:
@@ -262,18 +256,10 @@ def body_items(item: Any) -> list[dict[str, Any]]:
     if kind == "pairing":
         return [{"type": "version_strip", "pairing_id": item.get("pairing_id"), "pair_ids": item.get("pair_ids"), "title": title, "note": note}]
     if kind == "show":
-        play = _text(item.get("play"))
-        if play:
-            hero: dict[str, Any] = {"type": "listening_hero", "show_id": item.get("show_id"), "line": note or title}
-            moments = _string_map(item.get("moments"))
-            if moments:
-                hero["moments"] = moments
-            if play.startswith("gd-") and play != item.get("show_id"):
-                hero["start_performance_id"] = play
-            else:
-                hero["start_set"] = _set_label(play)
-                hero["play_label"] = f"Play {_set_label(play).lower()}"
-            return [hero]
+        # An older plan's "play" (a set or song to start from) still makes the player; it plays from the top.
+        stars = _performance_ids(item.get("stars")) or _performance_ids(item.get("moments"))
+        if item.get("player") is True or _text(item.get("play")):
+            return [{"type": "listening_hero", "show_id": item.get("show_id"), "line": note or title, "stars": stars}]
         return [{
             "type": "show_unit",
             "show_id": item.get("show_id"),
@@ -281,8 +267,7 @@ def body_items(item: Any) -> list[dict[str, Any]]:
             "note": note,
             "disclosure": disclosure,
             "visible_facets": ["listen", "setlist"] if disclosure == "collapsed" else ["listen", "setlist", "guests"],
-            # Without play, the moments are marked in the setlist and offered first.
-            "highlighted_performance_ids": list(_string_map(item.get("moments"))),
+            "highlighted_performance_ids": stars,
         }]
     if kind == "shows":
         notes = _string_map(item.get("notes"))

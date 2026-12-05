@@ -135,16 +135,18 @@ first what the visitor should hear or see first: the strongest version, the
 night the answer is about, or a chart when its shape is the answer.
 
 The page reads as one path, and each show, song, record and fact has one
-place on it. The answer names what to hear and why. The component that plays
-it says what to listen for, in its line, notes or moments: those words live
-with the music, about what the band plays and how it sounds. A section's
+place on it. The answer names what to hear and why. When a night is on the
+page, your words say which songs to listen for and what happens in them, in a
+sentence or two of the answer or the section text, and the show stars those
+songs in its setlist. A performance's note says what to hear in that version:
+those words live with the music, about what the band plays and how it sounds. A section's
 heading and text carry what lies beyond its components, such as the story,
 the reason or the comparison, so a section that holds only a player often needs
 no text at all. Each later section adds something the page has not given
 yet: another night or version to hear beside the first, a chart, or the story
-behind the night. One night appears as one component: a single player,
-starting where the visitor should start, whose moments can come from any set
-of that night. The player also names the official record the night is on,
+behind the night. One night appears as one component: a single player for
+the whole night, whose stars can come from any of its sets. The player also
+names the official record the night is on,
 with its year, how much of the night it holds and a Spotify link, so the
 record lives on the player too.
 
@@ -168,13 +170,12 @@ optional, so a component whose facts are enough can stand without them.
   leads with the song. Your note goes with its row.
 - pairing: a row per night with play, date, venue and both songs' lengths on
   one bar, with a count of the nights by year, and your title and note.
-- show: venue, date, city, guests and their instruments, a play button, and
-  the setlist by set with segues and lengths. With play, it becomes the page's
-  big player instead: cover, venue, date and a Play button for that set or
-  song, with your one line. Its moments are the songs in that night to listen
-  for, from any of its sets, each with your line on what happens in it; they
-  sit under Play, each starts the tape at that song, and the night's whole
-  setlist opens beneath them.
+- show: venue, date, city, guests and their instruments, a play button for
+  the show, and the setlist by set with segues and lengths, a play button for
+  each set and every song. Its stars are the songs your words point to. With
+  player, it becomes the page's big player instead: cover, venue, date, one
+  Play for the whole night and your one line, with the whole setlist open
+  beneath it.
 - shows: a row per show with venue, date, city and play; each opens to its
   setlist, and your note goes with its row.
 - release: the record's title, kind and release date, a play or Spotify
@@ -214,9 +215,9 @@ each night and its length, so each note says what happens in the jam.
 "What's the story with Veneta?"
 Answer: two sentences: a benefit for the Springfield Creamery in a hot Oregon
 field, and one of the best-loved shows of 1972.
-Section: show for August 27, 1972, with play on the set the visitor should
-hear first, and moments for China Cat > Rider, Playing in the Band, Bird Song
-and Dark Star, each line saying what a listener hears in it. Section "The
+Section: show for August 27, 1972, as the player, with its text saying what
+a listener hears in China Cat > Rider, Playing in the Band, Bird Song and Dark
+Star, and those four starred. Section "The
 day": text telling the day from the oral history, in the words of the people
 who were there, and links to it.
 
@@ -240,8 +241,8 @@ Section: chart of shows there by year. Section: shows, all 52 as rows.
 
 "Put on a hot second set from fall '73"
 Answer: two lines naming the night and what makes the set hot.
-Section: show with play "Set 2" and moments for the two or three passages to
-listen for, since the card names the night. Section: shows with two more
+Section: show as the player, its text naming the two or three passages in
+the second set to listen for, and those songs starred. Section: shows with two more
 nights, each note saying how it differs.
 """
 

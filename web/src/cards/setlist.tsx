@@ -7,8 +7,9 @@ import { PlayPauseIcon } from "../player/icons";
 // it (adds the track to the queue), the title
 // (still a listening link when the library has one), and a right-aligned
 // duration. Segue rows carry a muted " >" and a thin connector down to the
-// next row's button; the current track's row gets a faint gold wash and a
-// progress line along its bottom edge.
+// next row's button; a song the model points to is set in cream with a gold
+// star; the current track's row gets a faint gold wash and a progress line
+// along its bottom edge.
 function SetlistRow({
   song,
   track,
@@ -62,6 +63,11 @@ function SetlistRow({
       <span className="row-title">
         {/* The row's own button plays the track; the title leaves the site only for another destination. */}
         <ListenControl url={song.listen_url} label={song.title} track={track} playsElsewhere />
+        {song.highlighted && (
+          <span className="row-star" role="img" aria-label="Recommended" title="Recommended">
+            ★
+          </span>
+        )}
         {song.segue_into_next && (
           <span className="segue-mark" aria-hidden="true">
             {" "}

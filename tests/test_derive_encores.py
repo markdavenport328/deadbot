@@ -88,16 +88,3 @@ def test_an_encore_is_its_own_pattern_not_a_later_set_or_an_opener():
     facts = [fact for items in kinds.values() for item in items for fact in item["facts"]]
     assert "encore" in facts
     assert not any("later set" in fact or "Encore" in fact or "opened a set" in fact for fact in facts + patterns)
-
-
-def test_play_set_three_still_starts_at_the_encore():
-    tracks = [
-        PlayableTrack(performance_id="a", title="Scarlet Begonias", audio_url="https://archive.org/download/x/1.mp3", set_label="Set 2"),
-        PlayableTrack(performance_id="b", title="One More Saturday Night", audio_url="https://archive.org/download/x/2.mp3", set_label="Encore"),
-    ]
-    numbers = {"a": "2", "b": "3"}
-    assert listening._start_index(tracks, "Encore", None, numbers) == 1
-    assert listening._start_index(tracks, "Set 3", None, numbers) == 1
-    assert listening._start_index(tracks, "3", None, numbers) == 1
-    assert listening._start_index(tracks, "Set 2", None, numbers) == 0
-    assert listening._start_index(tracks, "Set 9", None, numbers) == 0

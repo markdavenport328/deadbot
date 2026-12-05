@@ -553,8 +553,9 @@ class ListeningHeroRef(_PlanModel):
     """A large player for one show or release at the top of the page.
 
     A cover, the show's venue and date (or the record's title), your line, and
-    one Play that starts the show's tape in-page where you say. The server
-    supplies identity, the image and the playable queue.
+    one Play for the whole night, with the setlist open beneath it and a Play
+    for each set. The server supplies identity, the image and the playable
+    queue.
     """
 
     model_config = ConfigDict(extra="ignore")
@@ -565,17 +566,29 @@ class ListeningHeroRef(_PlanModel):
         description="The official record to lead with. With a show_id, its cover leads the show.",
     )
     line: str | None = Field(default=None, description="One short line under the name: what the visitor is about to hear.")
-    play_label: str | None = Field(default=None, description="The Play button's words, such as 'Play the second set'.")
-    start_set: str | None = Field(default=None, description="The set to start from, as the show's setlist labels it, such as 'Set 2'.")
-    start_performance_id: str | None = Field(default=None, description="A performance_id in this show to start from, when one song is the way in.")
     link: EditorialLink | None = Field(
         default=None,
         description="One quiet secondary link beside Play, such as the official release on Spotify.",
     )
-    moments: dict[str, str] = Field(
-        default_factory=dict,
-        description="Songs in this show to listen for, keyed by performance_id, each with your line on what to hear.",
+    stars: list[str] = Field(
+        default_factory=list,
+        description="Songs in this show to star in its setlist, as performance_ids: the ones your words point the visitor to.",
     )
+
+    @field_validator("stars", mode="before")
+    @classmethod
+    def _stars_from_moments_map(cls, value: Any) -> Any:
+        # An older plan sent moments as {performance_id: note}; its keys are the stars.
+        if isinstance(value, dict):
+            return [key for key in value if isinstance(key, str)]
+        return value if isinstance(value, list) else []
+
+    @model_validator(mode="before")
+    @classmethod
+    def _moments_are_stars(cls, value: Any) -> Any:
+        if isinstance(value, dict) and "stars" not in value and value.get("moments"):
+            return {**value, "stars": value["moments"]}
+        return value
 
 
 def _emphasis_for(ref: Any) -> Emphasis:
@@ -948,7 +961,7 @@ class FinishPlan(BaseModel):
         default_factory=dict,
         description=(
             "A large player for one show or release at the top of the page: a listening_hero item's fields "
-            "(show_id or release_id, line, play_label, start_set or start_performance_id)."
+            "(show_id or release_id, line, stars)."
         ),
     )
     groups: list[GroupPlan] = Field(
@@ -1184,7 +1197,6 @@ def _resolve_reference(
     if kind == "listening_hero":
         show_id = item.show_id if item.show_id and item.show_id in grounded.ids else None
         release_id = item.release_id if item.release_id and item.release_id in grounded.ids else None
-        start_performance_id = item.start_performance_id if item.start_performance_id in grounded.ids else None
         link = item.link if item.link and item.link.url in grounded.urls else None
         from deadbot.listening import listening_hero
 
@@ -1193,11 +1205,8 @@ def _resolve_reference(
             show_id=show_id,
             release_id=release_id,
             line=keep_grounded_links(item.line, grounded.urls) if item.line else None,
-            play_label=item.play_label,
-            start_set=item.start_set,
-            start_performance_id=start_performance_id,
             link=link,
-            moments={key: keep_grounded_links(note, grounded.urls) if note else note for key, note in (item.moments or {}).items()},
+            starred=[performance_id for performance_id in item.stars if isinstance(performance_id, str)],
         )
         return block, []
 

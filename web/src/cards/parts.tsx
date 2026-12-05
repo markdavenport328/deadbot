@@ -88,34 +88,6 @@ export function CardHead({ primary, spotify, children }: { primary: { play: InPa
   );
 }
 
-// "Listen for" is a sentence, not a labeled row: cream links in muted body
-// text, shown whenever a unit has highlighted songs or tracks.
-type ListenItem = { key: string; title: string; url?: string | null; track?: PlayerTrack | null };
-
-export function ListenFor({ items: allItems, queue }: { items: ListenItem[]; queue?: PlayerTrack[] }) {
-  // A song highlighted twice in one show (a reprise) is named once here; the
-  // setlist still stars both.
-  const seen = new Set<string>();
-  const items = allItems.filter((item) => {
-    const key = item.title.trim().toLowerCase();
-    if (seen.has(key)) return false;
-    seen.add(key);
-    return true;
-  });
-  if (items.length === 0) return null;
-  return (
-    <p className="listen-for">
-      Listen for{" "}
-      {items.map((item, index) => (
-        <span key={item.key}>
-          {index > 0 && <span className="sep">·</span>}
-          <ListenControl url={item.url} label={item.title} track={item.track} queue={queue} queueable={false} />
-        </span>
-      ))}
-    </p>
-  );
-}
-
 // One header row per card: the type on the left, a tabular-numeral fact on
 // the right. Both are the same small-caps label style.
 export function IdRow({ type, when }: { type: ReactNode; when?: ReactNode }) {

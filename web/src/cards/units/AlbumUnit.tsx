@@ -4,11 +4,10 @@ import { CardHeading, Drawer, MoreAbout, type DrawerTab } from "../components";
 import { type FollowUp } from "../../core/ask-request";
 import { SpotifyPanelEmbed, SpotifyTextButton, useSpotifyPanel } from "../spotify-embed";
 import { ClampText } from "../listening";
-import { albumTrack } from "../AlbumNights";
 import { ListenControl } from "../listen-control";
 import { formatReleaseDate, formatReleaseType, capitalize } from "../../core/format";
 import { renderInline } from "../inline";
-import { ListenActionList, CardHead, ListenFor, IdRow, Meta, PeopleList, TrackList, GoDeeper } from "../parts";
+import { ListenActionList, CardHead, IdRow, Meta, PeopleList, TrackList, GoDeeper } from "../parts";
 import { albumSpotify, RowSpotifyContext, UnitFrame, albumQueue, CriteriaTable } from "./shared";
 import { sameHeading } from "../headings";
 
@@ -60,7 +59,6 @@ export function AlbumUnit({
   const ownPanel = useSpotifyPanel();
   const spotifyPanel = inRow && rowPanel ? rowPanel : ownPanel;
   const otherListen = (primary ? block.listen : inRow ? block.listen.slice(1) : block.listen).filter((action) => action !== spotify?.action);
-  const highlightedTracks = block.tracks.filter((track) => track.highlighted);
   const personnel = groupPersonnel(block.personnel);
   const typeLabel = block.artist_name && block.artist_name !== "Grateful Dead" ? `Album · ${block.artist_name}` : "Album";
   const releaseLong = formatReleaseDate(block.release_date);
@@ -134,9 +132,6 @@ export function AlbumUnit({
         </ul>
       )}
       <ListenActionList actions={otherListen} />
-      {highlightedTracks.length > 0 && (
-        <ListenFor items={highlightedTracks.map((track) => ({ key: String(track.track_number), title: track.title, url: track.listen_url, track: albumTrack(track) }))} />
-      )}
       <Drawer tabs={tabs} initialOpen={initialOpen} />
       {(block.sources.length > 0 || (block.follow_ups ?? []).length > 0) && (
         <footer className="unit-footer">

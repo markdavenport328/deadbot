@@ -489,10 +489,6 @@ html.sheet-open { overflow: hidden; }
 .card.emphasis-supporting .unit-note { color: var(--muted); }
 
 /* Zone 4: listen. A card's one play sits in its header; the rest are quiet links (see Listening pages below). */
-/* "Listen for" is a sentence, not a labeled row. */
-.listen-for { margin: var(--space-part) 0 0; color: var(--muted); font-size: 0.95rem; line-height: 1.6; }
-.listen-for a { color: var(--cream); font-weight: 600; text-decoration: underline; text-decoration-color: rgba(231, 185, 78, 0.55); text-underline-offset: 0.16em; text-decoration-thickness: 1px; }
-.listen-for .sep { color: var(--quiet); margin: 0 var(--space-line); }
 
 /* Zone 5: the tabbed drawer. */
 .drawer { margin: var(--space-unit) 0 0; }
@@ -538,8 +534,10 @@ html.sheet-open { overflow: hidden; }
 .setlist-rows li.errored .row-title a { color: #e17e64; }
 .row-title { min-width: 0; overflow-wrap: anywhere; }
 .row-title a { color: var(--text); text-decoration: underline; text-decoration-color: rgba(231, 185, 78, 0.45); text-underline-offset: 0.16em; text-decoration-thickness: 1px; }
+/* A song the model points to: its title in cream with a gold star after it. */
+.setlist-rows li.hi .row-title,
 .setlist-rows li.hi .row-title a { color: var(--cream); font-weight: 600; }
-.setlist-rows li.hi .row-title a::after { content: " ★"; color: var(--cream); font-size: 0.7em; }
+.row-title .row-star { margin-left: 0.3em; color: var(--listen); font-size: 0.8em; }
 .row-title span { color: var(--muted); }
 .segue-mark { color: var(--quiet); }
 .row-duration { color: var(--quiet); font-size: 0.85rem; padding-left: var(--space-tight); }
@@ -765,7 +763,6 @@ html.sheet-open { overflow: hidden; }
   .collapsed-title.ask-title:hover { text-decoration-color: var(--ask); }
   .collapsed-toggle:hover { color: var(--cream); }
   .ask-chip:hover { border-color: var(--ask); background: rgba(63, 149, 220, 0.12); }
-  .listen-for a:hover { text-decoration-color: var(--listen); }
   .tab:hover { color: var(--cream); }
   .song-list li a:hover { color: var(--cream); text-decoration-color: var(--listen); }
   .plain a:hover { text-decoration-color: var(--cream); }
@@ -800,7 +797,6 @@ html.sheet-open { overflow: hidden; }
 .listen-play.errored .listen-play-mark { color: var(--read); }
 .listen-play-error { color: var(--quiet); font-size: 0.8rem; font-weight: 400; }
 .listen-links .listen-play { font-size: 0.9rem; font-weight: 500; }
-.listen-for .listen-play { font-weight: 600; }
 .set-excerpt .listen-play { font-weight: inherit; }
 @media (prefers-reduced-motion: no-preference) {
   .listen-play.loading .listen-play-mark { animation: listen-pulse 1s ease-in-out infinite alternate; }
@@ -865,9 +861,6 @@ html.sheet-open { overflow: hidden; }
 .listening-hero { display: grid; grid-template-columns: minmax(200px, 300px) minmax(0, 1fr); gap: var(--space-unit); align-items: end; margin: 0 0 var(--space-unit); }
 .hero-cover { width: 100%; max-width: 300px; aspect-ratio: 1; object-fit: cover; display: block; border-radius: var(--r); box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45); background: var(--panel-featured); }
 .hero-cover.placeholder { background: var(--panel-featured); }
-/* The moments to listen for, under the hero's Play and across its full width:
-   a small gold play, the song with the model's line under it, and its length.
-   The label is said once; each row is one moment. */
 /* The night's record: one quiet line across the player, under Play. */
 .hero-record { grid-column: 1 / -1; display: flex; align-items: center; gap: var(--space-part); padding: 0.625rem 0.75rem; border-radius: 0.5rem; background: rgba(var(--cream-rgb), 0.04); font-size: 0.875rem; }
 .hero-record-label { flex-shrink: 0; color: var(--quiet); font-size: 0.6875rem; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; }
@@ -875,22 +868,8 @@ html.sheet-open { overflow: hidden; }
 .hero-record-title { color: var(--cream); font-weight: 600; }
 .hero-record-meta { color: var(--muted); }
 .hero-record-link { flex-shrink: 0; margin-left: auto; }
-.hero-moments { grid-column: 1 / -1; padding-top: var(--space-part); border-top: 1px solid var(--hair); }
-.hero-moments-label { margin: 0 0 var(--space-tight); color: var(--muted); font-size: 0.6875rem; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; }
-.hero-moments ol { display: grid; gap: 2px; margin: 0; padding: 0; list-style: none; }
-.hero-moment { display: grid; grid-template-columns: 2rem minmax(0, 1fr) auto; align-items: start; column-gap: var(--space-part); padding: var(--space-tight); border-radius: 0.5rem; }
-.hero-moment:hover { background: rgba(var(--cream-rgb), 0.04); }
-.moment-play { display: grid; place-items: center; width: 2rem; height: 2rem; padding: 0; border: 0; border-radius: 50%; background: var(--listen); color: var(--listen-ink); }
-.moment-play svg { width: 12px; height: 12px; }
-.moment-play .eq { color: var(--listen-ink); }
-.moment-play.current:not(.playing) { box-shadow: 0 0 0 3px rgba(231, 185, 78, 0.35); }
-.moment-play-space { width: 2rem; }
-.moment-text { display: flex; flex-direction: column; gap: 2px; min-width: 0; padding-top: 0.3rem; }
-.moment-title { color: var(--cream); font-size: 0.9375rem; font-weight: 600; line-height: 1.3; }
-.moment-note { color: var(--text); font-size: 0.875rem; line-height: 1.5; }
-/* The night's setlist, closed under the moments, the full width of the player. */
-.hero-drawer { grid-column: 1 / -1; }
-.moment-time { padding-top: 0.35rem; color: var(--quiet); font-size: 0.8125rem; font-variant-numeric: tabular-nums; }
+/* The night's whole setlist, open under Play, the full width of the player. */
+.hero-setlist { grid-column: 1 / -1; padding-top: var(--space-part); border-top: 1px solid var(--hair); }
 .hero-body { display: flex; flex-direction: column; gap: var(--space-part); min-width: 0; }
 .hero-kicker { margin: 0; color: var(--muted); font-size: 0.9rem; }
 .hero-name { display: flex; flex-direction: column; gap: var(--space-tight); margin: 0; color: var(--cream); font-family: var(--serif); font-variation-settings: "SOFT" 40, "opsz" 144; font-size: clamp(2.2rem, 6.5cqi, 4rem); font-weight: 600; letter-spacing: -0.015em; line-height: 1; text-wrap: balance; }

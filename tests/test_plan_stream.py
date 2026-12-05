@@ -277,12 +277,12 @@ def test_the_listening_hero_field_leads_the_page_in_both_paths():
     from deadbot.finish import FinishPlan, read_joining_repeats
 
     group = '{"title": "One", "items": [{"type": "song_overview", "song_id": "song-sugaree"}]}'
-    text = '{"lead": "a", "listening_hero": {"show_id": "gd-1973-11-11", "start_set": "2"}, "groups": [' + group + "]}"
+    text = '{"lead": "a", "listening_hero": {"show_id": "gd-1973-11-11", "stars": ["p1"]}, "groups": [' + group + "]}"
     events = drive(text, 6)
     assert [event.payload["title"] for event in events if event.type == "group_open"] == [None, "One"]
     plan = FinishPlan.model_validate(read_joining_repeats(text))
     assert [group.title for group in plan.groups] == [None, "One"]
-    assert plan.groups[0].items[0].type == "listening_hero" and plan.groups[0].items[0].start_set == "2"
+    assert plan.groups[0].items[0].type == "listening_hero" and plan.groups[0].items[0].stars == ["p1"]
     assert FinishPlan.model_validate({"lead": "a", "listening_hero": {}, "groups": [{"title": "One", "items": [{"type": "song_overview", "song_id": "song-sugaree"}]}]}).groups[0].title == "One"
 
 

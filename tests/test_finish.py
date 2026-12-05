@@ -1486,7 +1486,7 @@ def test_a_page_reads_as_the_plan_the_pipeline_hydrates():
             {"heading": "Who", "text": "- Pigpen\n- Keith", "items": [
                 {"type": "people", "person_ids": ["person-keith-godchaux"]},
                 {"type": "shows", "show_ids": ["gd-1972-08-27", "gd-1977-05-08"], "notes": {"gd-1977-05-08": "Cornell."}},
-                {"type": "show", "show_id": "gd-1973-11-11", "play": "2"},
+                {"type": "show", "show_id": "gd-1973-11-11", "player": True, "stars": ["p9"]},
                 {"type": "chart", "aggregation_id": "agg:x", "view": "ranked", "rows": 5, "notes": {"song-a": "Top."}},
                 {"type": "song_years", "song_id": "song-dark-star", "view": "length", "open_year": 1973},
                 {"type": "performances", "performance_ids": ["p1", "p2"], "notes": {"p1": "Long."}},
@@ -1502,7 +1502,7 @@ def test_a_page_reads_as_the_plan_the_pipeline_hydrates():
     shows = group.items[1:3]
     assert [item.disclosure for item in shows] == ["collapsed", "collapsed"] and shows[1].note == "Cornell."
     hero = group.items[3]
-    assert hero.start_set == "Set 2" and hero.show_id == "gd-1973-11-11"
+    assert hero.stars == ["p9"] and hero.show_id == "gd-1973-11-11"
     assert group.items[4].count == 5 and group.items[4].notes[0].note == "Top."
     assert group.items[5].visible_facets == ["by_year"] and group.items[5].chart_view == "length"
     assert group.items[6].notes == {"p1": "Long."}
